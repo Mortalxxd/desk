@@ -126,10 +126,9 @@
       s += `<g transform="rotate(-70 280 ${h - 1880})">${rect(262, h - 1880, 18, 300, 'none', 'class="flap-open"')}</g>`;
       s += `<path d="M 280 ${h - 1880} A 300 300 0 0 0 562 ${h - 1777}" fill="none" class="cl" marker-end="url(#arw)"/>`;
       s += `<circle cx="280" cy="${h - 1880}" r="9" fill="#fffdf7" stroke="#8a5a33" stroke-width="4"/>`;
-      s += R(0, 1555, 500, 25, '#6e4b33');
-      s += R(0, 1000, 500, 555, '#f2ecdf');
-      s += R(0, 1000, 500, 555, 'none', 'class="outline"');
-      s += R(0, 1000, 9, 555, '#5a3d2a');
+      s += R(0, 1000, 500, 580, '#f2ecdf');
+      s += R(0, 1000, 500, 580, 'none', 'class="outline"');
+      s += R(0, 1000, 9, 580, '#5a3d2a');
       s += R(0, 0, 500, 1000, '#f2ecdf');
       s += R(0, 0, 500, 1000, 'none', 'class="outline"');
       s += R(482, 0, 18, 1000, '#c3c6bf');
