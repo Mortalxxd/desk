@@ -32,10 +32,23 @@
     });
     P.filter(p => p.kind === 'tv' && (!modKeys || modKeys.includes(p.mod))).forEach(p => { s += rect(p.x, S(p.y + p.h), p.w, p.h, '#1f2226', 'rx="6"'); });
     P.filter(p => p.kind === 'appliance' && (!modKeys || modKeys.includes(p.mod))).forEach(p => {
-      s += rect(p.x, S(p.y + p.h), p.w, p.h, '#b4b7b3', 'rx="10" class="appliance"');
-      s += rect(p.x + 24, S(p.y + p.h - 90), p.w - 48, 34, '#8f9490', 'rx="8"');
-      for (let y = p.y + 300; y < p.y + p.h - 260; y += 110) s += line(p.x + 24, S(y), p.x + p.w - 24, S(y), 'ap-grille');
-      s += rect(p.x + 30, S(p.y + p.h - 40), p.w - 60, 8, '#9aa0a0', 'rx="4"');
+      const top = S(p.y + p.h), cx = p.x + p.w / 2;
+      // 机身、顶部金属收口与底座
+      s += rect(p.x, top, p.w, p.h, '#4a4e54', 'rx="30" class="appliance"');
+      s += rect(p.x + 10, top + 6, p.w - 20, 30, '#7d8188', 'rx="12"');
+      s += rect(p.x + 24, top + 38, p.w - 48, 18, '#8f939a', 'rx="8"');
+      s += rect(p.x + 8, S(p.y + 96), p.w - 16, 96, '#a8a6a0', 'rx="16"');
+      // 底部蓝色氛围环
+      s += rect(p.x + 2, S(p.y + 298), p.w - 4, 12, '#3f9fff', 'rx="6"');
+      // 正面黑色出风带与银色立柱
+      s += rect(cx - 59, S(p.y + 1658), 118, 1336, '#121418', 'rx="14"');
+      s += rect(cx - 66, S(p.y + 1658), 8, 1336, '#b7bcc3', 'rx="3"');
+      s += rect(cx + 58, S(p.y + 1658), 8, 1336, '#b7bcc3', 'rx="3"');
+      for (let x = cx - 36; x <= cx + 36; x += 24) s += line(x, S(p.y + 1550), x, S(p.y + 420), 'ap-grille');
+      // 显示屏（深色边框 + 冷白屏）
+      s += rect(cx - 38, S(p.y + 1548), 76, 112, '#0e1116', 'rx="8"');
+      s += rect(cx - 29, S(p.y + 1536), 58, 88, '#cfe4ef', 'rx="5"');
+      s += rect(cx - 8, S(p.y + 1502), 16, 4, '#7fa3b6', 'rx="2"');
     });
     P.filter(p => p.kind === 'shelf' && (!modKeys || modKeys.includes(p.mod))).forEach(p => { s += rect(p.x, S(p.y + p.h), p.w, p.h, fill(p), 'class="shelf"'); });
     P.filter(p => ['door', 'drawer', 'flap'].includes(p.kind) && (!modKeys || modKeys.includes(p.mod))).forEach(p => {

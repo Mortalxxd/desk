@@ -37,6 +37,32 @@
     add({ ref, name, mod, x, y, z, w, h, d, mat, col, edge, note, kind: kind || 'part', ex: ex || [0, 0, 1] });
   }
 
+  /* 立式空调外形件：局部坐标以底面中心为原点，y 向上、z 向前，尺寸单位 mm。
+     shape 'oct' = 八棱柱（前后为平面），'box' = 平板件；x/z 均为中心偏移，y 为底边高度。 */
+  function acDetail(p) {
+    const w = p.w, d = p.d, face = (d / 2) * Math.cos(Math.PI / 8);
+    return [
+      // 底座与机身
+      { shape: 'oct', x: 0, y: 0, z: 0, w: w * 0.94, h: 96, d: d * 0.94, color: '#a8a6a0', metalness: 0.25, roughness: 0.7 },
+      { shape: 'oct', x: 0, y: 88, z: 0, w: w, h: 1712, d: d, color: '#464a50', metalness: 0.55, roughness: 0.42 },
+      // 顶部金属收口
+      { shape: 'oct', x: 0, y: 1798, z: 0, w: w - 6, h: 34, d: d - 6, color: '#7b7f86', metalness: 0.82, roughness: 0.28 },
+      { shape: 'oct', x: 0, y: 1830, z: 0, w: w - 26, h: 33, d: d - 28, color: '#8d9198', metalness: 0.7, roughness: 0.34 },
+      // 底部蓝色氛围环
+      { shape: 'oct', x: 0, y: 286, z: 0, w: w + 7, h: 10, d: d + 7, color: '#3f9fff', emissive: '#2f8dff', emissiveIntensity: 1.2, metalness: 0.2, roughness: 0.3 },
+      // 正面黑色出风带 + 银色立柱
+      { shape: 'box', x: 0, y: 322, z: face - 3, w: 118, h: 1336, d: 10, color: '#101216', metalness: 0.35, roughness: 0.45 },
+      { shape: 'box', x: -62, y: 322, z: face - 3, w: 8, h: 1336, d: 8, color: '#b6bbc2', metalness: 0.9, roughness: 0.2 },
+      { shape: 'box', x: 62, y: 322, z: face - 3, w: 8, h: 1336, d: 8, color: '#b6bbc2', metalness: 0.9, roughness: 0.2 },
+      // 出风格栅
+      ...[-36, -12, 12, 36].map(x => ({ shape: 'box', x, y: 400, z: face + 2, w: 3, h: 1150, d: 4, color: '#262a31', metalness: 0.4, roughness: 0.5 })),
+      // 显示屏（深色边框 + 冷白屏）与顶部传感器
+      { shape: 'box', x: 0, y: 1436, z: face + 2, w: 76, h: 112, d: 5, color: '#0e1116', metalness: 0.4, roughness: 0.4 },
+      { shape: 'box', x: 0, y: 1448, z: face + 4, w: 58, h: 88, d: 3, color: '#cfe4ef', emissive: '#b9dcef', emissiveIntensity: 0.85, metalness: 0.1, roughness: 0.2 },
+      { shape: 'box', x: 0, y: 1838, z: face - 14, w: 20, h: 8, d: 18, color: '#24272c', metalness: 0.5, roughness: 0.4 }
+    ];
+  }
+
   /* ---------------- A 左通高柜 500×2700×350 ---------------- */
   (function A() {
     const x0 = 0, W = 500, H = 2700, D = 350, z0 = 0, cd = D - T, x1 = x0 + W, ix = x0 + T, iw = W - 2 * T;
@@ -193,7 +219,7 @@
   })();
 
   window.WW = {
-    T, BACK, CT, GAP, COLOR, PARTS,
+    T, BACK, CT, GAP, COLOR, PARTS, acDetail,
     W: 7800, H: 2700, DMAX: 500,
     MODULES: [
       { k: 'A', name: '左通高柜', x: 0, w: 500, h: 2700, d: 350 },

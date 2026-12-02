@@ -80,7 +80,51 @@
     }
   });
 
+  /* 立式空调：按外形件拼出八棱柱机身 + 黑色出风带 + 蓝色氛围环 */
+  const acMatCache = {};
+  function acMat(q) {
+    const key = [q.color, q.metalness, q.roughness, q.emissive, q.emissiveIntensity].join('|');
+    if (!acMatCache[key]) {
+      acMatCache[key] = new THREE.MeshStandardMaterial({
+        color: lin(q.color),
+        metalness: q.metalness || 0.2,
+        roughness: q.roughness || 0.5,
+        emissive: q.emissive ? lin(q.emissive) : 0x000000,
+        emissiveIntensity: q.emissiveIntensity || 0,
+        flatShading: true
+      });
+    }
+    return acMatCache[key];
+  }
+  function buildAC(p) {
+    const cx = p.x + p.w / 2 + CX, cz = p.z + p.d / 2 + CZ;
+    const g = new THREE.Group();
+    WW.acDetail(p).forEach(q => {
+      let geo;
+      if (q.shape === 'oct') {
+        geo = new THREE.CylinderGeometry(1, 1, 1, 8, 1, false);
+        geo.rotateY(-Math.PI / 8);
+        geo.scale(q.w / 2, q.h, q.d / 2);
+      } else {
+        geo = new THREE.BoxGeometry(q.w, q.h, q.d);
+      }
+      const m = new THREE.Mesh(geo, acMat(q));
+      m.position.set(cx + q.x, q.y + q.h / 2, cz + q.z);
+      g.add(m);
+    });
+    model.add(g);
+  }
+
   PARTS.forEach(p => {
+    if (p.kind === 'appliance') {
+      // 不可见拾取体，选中框与点选尺寸仍可用；外形由 buildAC 绘制
+      const hit = new THREE.Mesh(boxGeo(p.w, p.h, p.d), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.set(p.x + p.w / 2 + CX, p.y + p.h / 2, p.z + p.d / 2 + CZ);
+      hit.userData.p = p; hit.userData.base = hit.position.clone(); hit.userData.baseColor = p.col;
+      model.add(hit); meshes.push(hit);
+      buildAC(p);
+      return;
+    }
     const geo = boxGeo(p.w, p.h, p.d);
     const m = new THREE.Mesh(geo, mat(themeCol(p.col)));
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeMat));
@@ -319,7 +363,10 @@
     getLayers() { return { fronts: showFronts, backs: showBacks }; },
     setTheme(t) {
       theme = t === 'oak' ? 'oak' : 'walnut';
-      meshes.forEach(m => { m.material = mat(themeCol(m.userData.baseColor)); });
+      meshes.forEach(m => {
+        if (m.userData.p.kind === 'appliance') return;
+        m.material = mat(themeCol(m.userData.baseColor));
+      });
     },
     getTheme() { return theme; },
     view(name) {

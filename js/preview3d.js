@@ -49,10 +49,43 @@
   }
 
   /* ---------- 现有柜体（A/B/D/E），C 区单独重构 ---------- */
-  WW.PARTS.filter(p => p.mod !== 'C').forEach(p => {
+  WW.PARTS.filter(p => p.mod !== 'C' && p.kind !== 'appliance').forEach(p => {
     const wood = p.col === C.walnut || p.col === C.walnutLight || p.col === C.niche;
     box(p.x + CX, p.y, p.z + Z0, p.w, p.h, p.d, p.col, wood ? edgeWood : edgeLight, {
-      roughness: p.kind === 'tv' ? 0.35 : p.kind === 'appliance' ? 0.5 : 0.64
+      roughness: p.kind === 'tv' ? 0.35 : 0.64
+    });
+  });
+
+  /* ---------- E 区立式空调：八棱柱机身 + 黑色出风带 + 蓝色氛围环 ---------- */
+  const acMatCache = {};
+  function acMat(q) {
+    const key = [q.color, q.metalness, q.roughness, q.emissive, q.emissiveIntensity].join('|');
+    if (!acMatCache[key]) {
+      acMatCache[key] = new THREE.MeshStandardMaterial({
+        color: lin(q.color),
+        metalness: q.metalness || 0.2,
+        roughness: q.roughness || 0.5,
+        emissive: q.emissive ? lin(q.emissive) : 0x000000,
+        emissiveIntensity: q.emissiveIntensity || 0,
+        flatShading: true
+      });
+    }
+    return acMatCache[key];
+  }
+  WW.PARTS.filter(p => p.kind === 'appliance').forEach(p => {
+    const cx = p.x + p.w / 2 + CX, cz = p.z + p.d / 2 + Z0;
+    WW.acDetail(p).forEach(q => {
+      let geo;
+      if (q.shape === 'oct') {
+        geo = new THREE.CylinderGeometry(1, 1, 1, 8, 1, false);
+        geo.rotateY(-Math.PI / 8);
+        geo.scale(q.w / 2, q.h, q.d / 2);
+      } else {
+        geo = new THREE.BoxGeometry(q.w, q.h, q.d);
+      }
+      const m = new THREE.Mesh(geo, acMat(q));
+      m.position.set(cx + q.x, q.y + q.h / 2, cz + q.z);
+      scene.add(m);
     });
   });
 
