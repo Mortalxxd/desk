@@ -249,5 +249,30 @@
     s += dimV(x0 - 70, y0, y0 + bh, '180 / 160');
     return svgWrap(880, 360, -100, -60, s, 'part-drawer');
   }
-  window.WWDRAW = { front, modView, section, top, doorDetail, sideDetail, drawerDetail, dimH, dimV };
+  /* 整体标注图：出图版式（图框 + 标题栏），供预览与存图 */
+  function overall() {
+    const M = 160;
+    const offX = M + 440, offY = M + 760;
+    const sheetW = offX + W + 620 + M;
+    const sheetH = offY + H + 340 + 330 + M + 20;
+    let s = `<rect x="0" y="0" width="${sheetW}" height="${sheetH}" fill="#fffdf7"/>`;
+    s += `<rect x="${M / 2}" y="${M / 2}" width="${sheetW - M}" height="${sheetH - M}" fill="none" stroke="#9a8a72" stroke-width="6"/>`;
+    s += txt(offX - 240, M + 120, '一体柜整体标注图', 'title-t', 'start', 96);
+    s += txt(offX - 240, M + 205, '五段模块 · 门板分缝 · 总宽 / 总高 / 进深 · 双侧高度链', 'note-t', 'start', 54);
+    s += txt(sheetW - M - 40, M + 120, '单位 mm　比例 1:20　图号 FD-00', 'note-t', 'end', 52);
+    s += txt(sheetW - M - 40, M + 205, '进深：B 区底柜 500 / 其余 350（B 区上翻柜 280）', 'note-t', 'end', 52);
+    s += `<g transform="translate(${offX} ${offY})">${frontBody(null)}</g>`;
+    const tbW = 1900, tbH = 330, tbX = sheetW - M - tbW, tbY = sheetH - M - tbH;
+    s += `<rect x="${tbX}" y="${tbY}" width="${tbW}" height="${tbH}" fill="#fffdf7" stroke="#6b5a45" stroke-width="5"/>`;
+    s += line(tbX, tbY + 110, tbX + tbW, tbY + 110, 'ln-dim') + line(tbX, tbY + 220, tbX + tbW, tbY + 220, 'ln-dim');
+    s += line(tbX + 1180, tbY + 110, tbX + 1180, tbY + tbH, 'ln-dim');
+    s += txt(tbX + 28, tbY + 74, '图名：整体标注图（正立面）', 'title-t', 'start', 50);
+    s += txt(tbX + 28, tbY + 184, '单位：mm　比例：1:20', 'tx', 'start', 46);
+    s += txt(tbX + 1208, tbY + 184, '图号：FD-00', 'tx', 'start', 46);
+    s += txt(tbX + 28, tbY + 294, '项目：餐边柜 × 电视柜一体背景墙', 'tx', 'start', 46);
+    s += txt(tbX + 1208, tbY + 294, '日期：2026-12-02', 'tx', 'start', 46);
+    return svgWrap(sheetW, sheetH, 0, 0, s, 'overall');
+  }
+
+  window.WWDRAW = { overall, front, modView, section, top, doorDetail, sideDetail, drawerDetail, dimH, dimV };
 })();

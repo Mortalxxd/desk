@@ -145,22 +145,23 @@
       <div>
         <p class="kicker">03 / CAD DRAWINGS</p>
         <h2>2D 参数图纸</h2>
-        <p class="sub">全部尺寸单位 mm。图纸可拖动、双指或按钮缩放，点右上角「⤢」全屏查看。</p>
+        <p class="sub">全部尺寸单位 mm。图纸可拖动、双指或按钮缩放，点右上角「⤢」全屏查看；点「存图」把当前图纸导出为高清 PNG，可直接保存到本地。</p>
       </div>
     </header>
     <div class="tabs" id="drawTabs"></div>
     <figure class="cad-card">
       <div class="cad-toolbar">
-        <span class="cad-title" id="cadTitle">正立面图</span>
+        <span class="cad-title" id="cadTitle">整体标注图</span>
         <div class="cad-actions">
           <button data-zoom="-1">−</button>
           <button data-zoom="1">＋</button>
           <button data-zoom="0">1:1</button>
+          <button data-save title="保存为 PNG 图片">存图</button>
           <button data-full>⤢</button>
         </div>
       </div>
       <div class="cadwrap" id="cadwrap"><div class="cadstage" id="cadstage"></div></div>
-      <figcaption id="cadNote">图 1　整体正立面：模块划分、门板分缝、开放区与高度链。</figcaption>
+      <figcaption id="cadNote">图 1　整体出图版：图框 + 标题栏，五段模块、门板分缝、总宽 7800、双侧高度链与进深标注。</figcaption>
     </figure>
   </div>
 </section>
