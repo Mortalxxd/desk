@@ -2,7 +2,7 @@
 (function () {
   const T = 18, BACK = 9, CT = 25, GAP = 2;
   const COLOR = {
-    grey: '#b9bcb6', greyDark: '#a3a69f', walnut: '#5f3f2b', walnutLight: '#7a5439',
+    grey: '#e9e3d5', greyDark: '#d8d1c1', walnut: '#5f3f2b', walnutLight: '#7a5439',
     interior: '#e4e0d6', backGrey: '#d7d2c7', niche: '#4a3324', tv: '#1b1d21', steel: '#8e9399',
     appliance: '#b4b7b3'
   };

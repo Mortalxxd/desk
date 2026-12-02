@@ -7,8 +7,8 @@
   const scene = new THREE.Scene();
   // Three r128 不会自动把十六进制色从 sRGB 转线性，开启 sRGB 输出后需手动转换，否则整体发白
   const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
-  scene.background = lin(0xf1ece2);
-  scene.fog = new THREE.Fog(lin(0xf1ece2), 16000, 34000);
+  scene.background = lin(0xe8e8e3);
+  scene.fog = new THREE.Fog(lin(0xe8e8e3), 16000, 34000);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -19,16 +19,16 @@
   const target = new THREE.Vector3(0, 1350, 0);
   let radius = 12000, theta = 0.34, phi = 1.4;
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0c1, 0.62));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xcfcac1, 0.62));
   const key = new THREE.DirectionalLight(0xffffff, 0.74); key.position.set(4200, 6800, 7200); scene.add(key);
   const fill = new THREE.DirectionalLight(0xffffff, 0.27); fill.position.set(-5200, 2400, 4200); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xfff2dd, 0.24); rim.position.set(0, 3200, -6000); scene.add(rim);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26000, 14000), new THREE.MeshStandardMaterial({ color: lin(0xe2dacb), roughness: 1 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26000, 14000), new THREE.MeshStandardMaterial({ color: lin(0xd9d5cc), roughness: 1 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -2; scene.add(floor);
-  const grid = new THREE.GridHelper(20000, 40, 0xcfc6b6, 0xdfd7c8);
+  const grid = new THREE.GridHelper(20000, 40, 0xc9c5bd, 0xd6d2ca);
   grid.position.y = 0; grid.material.opacity = 0.55; grid.material.transparent = true; scene.add(grid);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9000, 3200), new THREE.MeshStandardMaterial({ color: lin(0xf7f2e8), roughness: 1 }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9000, 3200), new THREE.MeshStandardMaterial({ color: lin(0xd2d3ce), roughness: 1 }));
   wall.position.set(0, 1600, -270); scene.add(wall);
 
   const matCache = {}, mat = c => matCache[c] || (matCache[c] = new THREE.MeshStandardMaterial({ color: lin(c), roughness: 0.72, metalness: 0.04 }));

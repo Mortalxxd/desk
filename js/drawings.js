@@ -6,7 +6,7 @@
   const rect = (x, y, w, h, fill, extra = '') => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${fill}" ${extra}/>`;
   const line = (x1, y1, x2, y2, cls = 'ln') => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" class="${cls}"/>`;
   const txt = (x, y, t, cls = 'tx', anchor = 'start', size = 56) => `<text x="${n(x)}" y="${n(y)}" class="${cls}" text-anchor="${anchor}" font-size="${size}">${t}</text>`;
-  const fill = p => p.col === C.walnut ? '#6a472c' : p.col === C.walnutLight ? '#84603f' : p.col === C.niche ? '#3f2a1d' : p.col === C.tv ? '#23262b' : '#c3c6bf';
+  const fill = p => p.col === C.walnut ? '#6a472c' : p.col === C.walnutLight ? '#84603f' : p.col === C.niche ? '#3f2a1d' : p.col === C.tv ? '#23262b' : '#e6dfd1';
 
   function dimH(x1, x2, y, label, size = 52) {
     return line(x1, y - 22, x1, y + 22, 'ln-dim') + line(x2, y - 22, x2, y + 22, 'ln-dim') +
@@ -120,7 +120,7 @@
       /* 350 深顶柜（1880–2700） */
       s += R(0, 1880, 350, 820, '#ece5d6');
       s += R(0, 1880, 350, 820, 'none', 'class="outline"');
-      s += R(332, 1880, 18, 820, '#c3c6bf');
+      s += R(332, 1880, 18, 820, '#ddd5c5');
       s += R(0, 1880, 9, 820, '#d7d2c7');
       /* 280 深上翻柜（1580–1880）：350 顶柜前脸内退 70 */
       s += R(0, 1580, 280, 300, '#efe8d9');
@@ -136,14 +136,14 @@
       s += R(0, 1000, 500, 580, '#f2ecdf');
       s += R(0, 1000, 500, 580, 'none', 'class="outline"');
       s += R(0, 1000, 18, 580, '#4b3021');
-      s += R(0, 1562, 50, 18, '#c3c6bf');
+      s += R(0, 1562, 50, 18, '#ddd5c5');
       s += R(0, 1562, 50, 18, 'none', 'class="outline"');
       s += R(0, 0, 500, 1000, '#f2ecdf');
       s += R(0, 0, 500, 1000, 'none', 'class="outline"');
-      s += R(482, 0, 18, 1000, '#c3c6bf');
+      s += R(482, 0, 18, 1000, '#ddd5c5');
       s += R(0, 0, 9, 1000, '#d7d2c7');
-      s += R(0, 1000, 500, 18, '#c3c6bf');
-      s += R(0, 0, 500, 18, '#c3c6bf');
+      s += R(0, 1000, 500, 18, '#ddd5c5');
+      s += R(0, 0, 500, 18, '#ddd5c5');
       s += dimH(0, 280, -160, '280');
       s += dimH(280, 350, -160, '70');
       s += dimH(350, 500, -160, '150');
@@ -155,12 +155,12 @@
       s += txt(760, -150, '门板顶部铰链，向上翻开', 'note-t', 'start', 58);
     } else {
       s += R(0, 530, 350, 1150, 'none', 'class="outline"');
-      s += R(332, 530, 18, 1150, '#c3c6bf');
+      s += R(332, 530, 18, 1150, '#ddd5c5');
       s += R(62, 576, 45, 1058, '#23262b');
       s += R(0, 250, 350, 280, 'none', 'class="outline"');
       s += R(0, 250, 18, 280, '#4b3021');
       s += R(0, 0, 350, 250, 'none', 'class="outline"');
-      s += R(332, 0, 18, 250, '#c3c6bf');
+      s += R(332, 0, 18, 250, '#ddd5c5');
       s += R(0, 505, 350, 25, '#5f3f2b');
       s += R(0, 1680, 350, 200, '#ece5d6');
       s += R(0, 1680, 350, 200, 'none', 'class="outline"');
@@ -198,7 +198,7 @@
   /* 部件加工大样 */
   function doorDetail() {
     const w = 496, h = 2696;
-    let s = rect(0, 0, w, h, '#c3c6bf', 'rx="2" class="outline"');
+    let s = rect(0, 0, w, h, '#ddd5c5', 'rx="2" class="outline"');
     [100, 600, 1100, 1600, 2100, 2596].forEach(y => {
       s += `<circle cx="22" cy="${h - y}" r="17.5" fill="none" class="hole"/>`;
       s += `<line x1="0" y1="${h - y}" x2="44" y2="${h - y}" class="cl"/>`;

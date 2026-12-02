@@ -1,200 +1,198 @@
-/* 方案预览：C 区通高柜鱼缸方案（独立模型，不进入 WW.PARTS / 拆单） */
+/* 方案预览：整墙 7800 一体柜，C 区替换为鱼缸展示柜（不进入拆单） */
 (function () {
-  const cv = document.getElementById('viewerC');
-  if (!cv || !window.THREE) return;
-
-  const D = 350, T = 18, W = 900, H = 2700;
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x11151a);
-
-  const camera = new THREE.PerspectiveCamera(32, 1, 10, 30000);
-  const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
-  renderer.outputEncoding = THREE.sRGBEncoding;
-
-  const group = new THREE.Group();
-  scene.add(group);
-
-  const geoCache = new Map();
-  const boxGeo = (w, h, d) => {
-    const k = w + '|' + h + '|' + d;
-    if (!geoCache.has(k)) geoCache.set(k, new THREE.BoxGeometry(w, h, d));
-    return geoCache.get(k);
-  };
-  const matCache = new Map();
-  const mat = (color, opt) => {
-    const k = color + '|' + (opt ? JSON.stringify(opt) : '');
-    if (!matCache.has(k)) {
-      const o = Object.assign({ color: new THREE.Color(color), roughness: 0.72, metalness: 0.04 }, opt || {});
-      delete o.noEdge; delete o.glass;
-      matCache.set(k, new THREE.MeshStandardMaterial(o));
-    }
-    return matCache.get(k);
-  };
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0x14181c, transparent: true, opacity: 0.34 });
-  const glassEdge = new THREE.LineBasicMaterial({ color: 0x8fc6d6, transparent: true, opacity: 0.35 });
-  const wood = [];
-  const OAK_WOOD = '#c9a87c';
+  const canvas = document.getElementById('viewerC');
+  if (!canvas || !window.THREE || !window.WW) return;
+  const C = WW.COLOR;
+  const CX = -WW.W / 2, Z0 = -175;
+  const OAK = { [C.walnut]: '#c39a63', [C.walnutLight]: '#d9b98a', [C.niche]: '#8a6748' };
   let theme = 'walnut';
 
-  function box(w, h, d, x, y, z, color, opt) {
-    const geo = boxGeo(w, h, d);
-    const m = new THREE.Mesh(geo, mat(theme === 'oak' && color === C.walnut ? OAK_WOOD : color, opt));
+  const lin = h => new THREE.Color(h).convertSRGBToLinear();
+  const scene = new THREE.Scene();
+  scene.background = lin(0xe9e9e5);
+
+  const camera = new THREE.PerspectiveCamera(34, 1, 40, 60000);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = false;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xcfcac1, 0.78));
+  const key = new THREE.DirectionalLight(0xffffff, 0.78); key.position.set(5200, 7800, 8600); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-6200, 2600, 4800); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xfff2dd, 0.22); rim.position.set(0, 3200, -6400); scene.add(rim);
+
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(16000, 8000), new THREE.MeshStandardMaterial({ color: lin(0xd8d5cd), roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -1, 1300); scene.add(floor);
+
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9000, 3200), new THREE.MeshStandardMaterial({ color: lin(0xd2d3ce), roughness: 1 }));
+  wall.position.set(0, 1600, -200); scene.add(wall);
+
+  const edgeWood = new THREE.LineBasicMaterial({ color: lin(0x4b3021) });
+  const edgeLight = new THREE.LineBasicMaterial({ color: lin(0xb3a48d) });
+  const meshes = [];
+
+  function mat(color, opts) {
+    return new THREE.MeshStandardMaterial(Object.assign({ color: lin(color), roughness: 0.62, metalness: 0.02 }, opts || {}));
+  }
+  function box(x, y, z, w, h, d, color, edge, opts) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, opts));
     m.position.set(x + w / 2, y + h / 2, z + d / 2);
-    if (!opt || !opt.noEdge) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), opt && opt.glass ? glassEdge : edgeMat));
-    group.add(m);
-    if (color === C.walnut) wood.push(m);
+    scene.add(m);
+    if (edge) {
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), edge);
+      m.add(e);
+    }
+    m.userData.base = color;
+    meshes.push(m);
     return m;
   }
 
-  const C = { grey: '#b9bcb6', interior: '#e4e0d6', walnut: '#5f3f2b', back: '#cfc9bc' };
-  const x0 = -W / 2, iw = W - 2 * T, cd = D - T;
-
-  /* 柜体 */
-  box(T, H, cd, x0, 0, 0, C.interior);
-  box(T, H, cd, x0 + W - T, 0, 0, C.interior);
-  box(iw, T, cd, x0 + T, 0, 0, C.interior);
-  box(iw, T, cd, x0 + T, H - T, 0, C.interior);
-  box(iw, H - 2 * T, 9, x0 + T, T, 0, C.back);
-
-  /* 上下段中竖隔板，鱼缸段断开 */
-  box(T, 1000 - T, cd, -T / 2, T, 0, C.interior);
-  box(T, H - 1580 - T, cd, -T / 2, 1580, 0, C.interior);
-
-  /* 1000 底板 / 1580 顶板（鱼缸上下沿） */
-  box(iw, T, cd, x0 + T, 1000 - T, 0, C.walnut);
-  box(iw, T, cd, x0 + T, 1580, 0, C.walnut);
-
-  /* 下柜双门 0–1000 */
-  for (let i = 0; i < 2; i++) box(449, 998, T, x0 + i * 450, 1, cd, C.grey);
-  /* 上柜双门 1580–2700 */
-  for (let i = 0; i < 2; i++) box(449, 1118, T, x0 + i * 450, 1581, cd, C.grey);
-
-  /* 鱼缸段外框：两侧胡桃立板收口 */
-  box(T, 580, 22, x0 + T, 1000, cd, C.walnut);
-  box(T, 580, 22, x0 + W - 2 * T, 1000, cd, C.walnut);
-
-  /* 鱼缸：800×540×300，玻璃 8mm，基本填满 580 高展示段 */
-  const tw = 800, th = 540, td = 300;
-  const tx = -tw / 2, tz = (D - td) / 2 + 10, ty = 1020;
-  const glass = { transparent: true, opacity: 0.18, roughness: 0.08, metalness: 0.1, glass: true, depthWrite: false };
-  /* 深色背景 */
-  box(tw, th, 10, tx, ty, tz - 10, '#0b1216', { noEdge: true });
-  /* 水体 */
-  box(tw - 16, th - 40, td - 16, tx + 8, ty + 30, tz + 8, '#2f8fa3', { transparent: true, opacity: 0.28, roughness: 0.25, depthWrite: false });
-  /* 底砂 */
-  box(tw - 20, 40, td - 20, tx + 10, ty + 10, tz + 10, '#c9b48a', { noEdge: true });
-  /* 玻璃四壁 + 底 */
-  box(tw, th, 8, tx, ty, tz + td - 8, '#bfe6f0', glass);
-  box(tw, th, 8, tx, ty, tz, '#bfe6f0', glass);
-  box(8, th, td - 16, tx, ty, tz + 8, '#bfe6f0', glass);
-  box(8, th, td - 16, tx + tw - 8, ty, tz + 8, '#bfe6f0', glass);
-  box(tw - 16, 8, td - 16, tx + 8, ty, tz + 8, '#bfe6f0', glass);
-  /* 顶部灯带 */
-  box(tw - 60, 10, 40, tx + 30, ty + th - 24, tz + td / 2 - 20, '#f2f6ff', {
-    emissive: new THREE.Color(0xdfefff), emissiveIntensity: 1.1, noEdge: true
+  /* ---------- 现有柜体（A/B/D/E），C 区单独重构 ---------- */
+  WW.PARTS.filter(p => p.mod !== 'C').forEach(p => {
+    const wood = p.col === C.walnut || p.col === C.walnutLight || p.col === C.niche;
+    box(p.x + CX, p.y, p.z + Z0, p.w, p.h, p.d, p.col, wood ? edgeWood : edgeLight, {
+      roughness: p.kind === 'tv' ? 0.35 : p.kind === 'appliance' ? 0.5 : 0.64
+    });
   });
 
-  /* 鱼 */
-  const fishGeo = new THREE.SphereGeometry(1, 16, 12);
-  const fishes = [];
-  [['#e8843c', 0.42, -0.18, 0.62], ['#e8b23c', 0.5, 0.12, 0.48], ['#d95f4a', 0.34, 0.06, 0.36]].forEach(([col, s, yy, ph], i) => {
-    const f = new THREE.Mesh(fishGeo, mat(col, { roughness: 0.55 }));
-    f.scale.set(115 * s, 42 * s, 20 * s);
-    f.position.set(tx + tw * (0.35 + 0.2 * i), ty + th * 0.55 + yy * 60, tz + td * 0.55);
-    group.add(f);
-    fishes.push({ m: f, y: f.position.y, ph, sp: 0.5 + i * 0.17, amp: 140 - i * 28 });
+  /* ---------- C 区：0-1000 双门 / 1000-1580 鱼缸 / 1580-2700 双门 ---------- */
+  const X = 2900, W = 900, H = 2700, D = 350, T = 18, CD = D - T;
+  const add = (x, y, z, w, h, d, col, edge) => box(X + x + CX, y, z + Z0, w, h, d, col, edge);
+  add(0, 0, 0, T, H, CD, C.interior, edgeLight);
+  add(W - T, 0, 0, T, H, CD, C.interior, edgeLight);
+  add(T, H - T, 0, W - 2 * T, T, CD, C.interior, edgeLight);
+  add(T, 0, 0, W - 2 * T, T, CD, C.interior, edgeLight);
+  add(T, T, 0, W - 2 * T, H - 2 * T, 9, C.backGrey, edgeLight);
+  add(W / 2 - T / 2, T, 0, T, H - 2 * T, CD, C.interior, edgeLight);
+  // 鱼缸上下横板
+  add(T, 1000, 0, W - 2 * T, T, CD, C.walnut, edgeWood);
+  add(T, 1562, 0, W - 2 * T, T, CD, C.walnut, edgeWood);
+  // 上下两组双门
+  [[0, 1000], [1580, 1120]].forEach(([gy, gh]) => {
+    for (let i = 0; i < 2; i++) add(i * 450 + 1, gy + 1, CD, 448, gh - 2, T, C.grey, edgeLight);
   });
 
-  /* 地面 */
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.MeshStandardMaterial({ color: 0x191f26, roughness: 0.94 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -3;
-  scene.add(floor);
+  /* ---------- 鱼缸 ---------- */
+  const TW = 800, TH = 540, TD = 300;
+  const tx = X + W / 2 + CX, ty = 1018, tz = 16 + Z0;
+  const glassMat = new THREE.MeshStandardMaterial({ color: lin(0xdff0f5), roughness: 0.06, metalness: 0.05, transparent: true, opacity: 0.2, depthWrite: false });
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(TW, TH, TD), glassMat);
+  glass.position.set(tx, ty + TH / 2, tz + TD / 2); glass.renderOrder = 3; scene.add(glass);
+  glass.add(new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry), new THREE.LineBasicMaterial({ color: lin(0x9fc4cd), transparent: true, opacity: 0.65 })));
+  const water = new THREE.Mesh(new THREE.BoxGeometry(TW - 12, TH - 70, TD - 12), new THREE.MeshStandardMaterial({ color: lin(0x3d8ea6), roughness: 0.18, metalness: 0.05, transparent: true, opacity: 0.3, depthWrite: false }));
+  water.position.set(tx, ty + 40 + (TH - 70) / 2, tz + TD / 2); water.renderOrder = 2; scene.add(water);
+  box(tx - TW / 2 + 8, ty + 8, tz + 8, TW - 16, 32, TD - 16, '#b9a27c', false);
+  // 顶部灯带
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(TW - 40, 8, TD - 40), new THREE.MeshStandardMaterial({ color: 0xfff6e6, emissive: lin(0xfff3dc), emissiveIntensity: 1.1 }));
+  lamp.position.set(tx, ty + TH - 12, tz + TD / 2); scene.add(lamp);
+  const tankLight = new THREE.PointLight(0xfff0d8, 0.7, 1900); tankLight.position.set(tx, ty + TH - 60, tz + TD / 2 + 120); scene.add(tankLight);
 
-  /* 灯光 */
-  scene.add(new THREE.HemisphereLight(0xdfe8f2, 0x1a1d21, 0.7));
-  const key = new THREE.DirectionalLight(0xfff3e2, 0.95); key.position.set(-2600, 3600, 3200); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xbcd4e8, 0.42); fill.position.set(3000, 1800, 1600); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffd9ad, 0.55); rim.position.set(800, 2400, -2600); scene.add(rim);
-  const tankLight = new THREE.PointLight(0x9fd8ff, 0.9, 1800); tankLight.position.set(0, 1420, 240); scene.add(tankLight);
-
-  /* 相机控制 */
-  const target = new THREE.Vector3(0, 1330, D / 2);
-  let radius = 5200, theta = 0.34, phi = 1.32;
-  let drag = false, px = 0, py = 0, homed = false;
-
-  /* 整体视角：按当前画幅比例算出可完整容纳柜体的距离 */
-  function homeView() {
-    const v = camera.fov * Math.PI / 180;
-    const rV = (H / 2 + 170) / Math.tan(v / 2);
-    const rH = (W / 2 + 300) / Math.tan(Math.atan(Math.tan(v / 2) * camera.aspect));
-    radius = Math.max(rV, rH) * 1.1;
-    target.set(0, 1330, D / 2);
-    theta = 0.34; phi = 1.32;
+  const fish = [];
+  const fishColors = ['#e8792f', '#f0a53c', '#d95f2b'];
+  for (let i = 0; i < 3; i++) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(26, 14, 10), mat(fishColors[i], { roughness: 0.4 }));
+    body.scale.set(1.55, 0.9, 0.7); g.add(body);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(18, 44, 8), mat(fishColors[i], { roughness: 0.4 }));
+    tail.rotation.z = Math.PI / 2; tail.position.x = -48; tail.scale.set(1, 0.42, 1); g.add(tail);
+    scene.add(g);
+    fish.push({ g, t: i * 2.1, sp: 0.32 + i * 0.05, rx: 250 - i * 40, ry: 120 - i * 18, rz: 70 - i * 12, y: ty + 160 + i * 90 });
   }
 
-  function updateCam() {
-    const sp = Math.sin(phi), cp = Math.cos(phi);
-    camera.position.set(
-      target.x + radius * sp * Math.sin(theta),
-      target.y + radius * cp,
-      target.z + radius * sp * Math.cos(theta)
-    );
+  /* ---------- 相机与交互 ---------- */
+  let theta = 0.22, phi = 1.4, radius = 12000, moved = false;
+  const target = new THREE.Vector3(0, 1330, 40);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function homeView() {
+    const tanV = Math.tan((camera.fov * Math.PI) / 360);
+    const tanH = tanV * camera.aspect;
+    radius = Math.max((H / 2 + 280) / tanV, (WW.W / 2 + 460) / tanH) * 1.06;
+    theta = 0.22; phi = 1.4; moved = false;
+    applyCamera();
+  }
+  function applyCamera() {
+    const sp = Math.sin(phi);
+    camera.position.set(target.x + radius * Math.sin(theta) * sp, target.y + radius * Math.cos(phi), target.z + radius * Math.cos(theta) * sp);
     camera.lookAt(target);
   }
 
-  function resize() {
-    const r = cv.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    renderer.setSize(r.width, r.height, false);
-    camera.aspect = r.width / r.height;
-    camera.updateProjectionMatrix();
-    if (!homed) { homed = true; homeView(); }
+  let drag = null;
+  const pts = new Map();
+  function touchDist() {
+    const a = [...pts.values()];
+    return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
   }
-  new ResizeObserver(resize).observe(cv);
-  window.addEventListener('resize', resize);
-
-  cv.addEventListener('pointerdown', e => {
-    drag = true; px = e.clientX; py = e.clientY;
-    cv.setPointerCapture(e.pointerId);
+  canvas.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    canvas.setPointerCapture(e.pointerId);
+    if (pts.size === 1) drag = { x: e.clientX, y: e.clientY };
+    else if (pts.size === 2) drag = { dist: touchDist() };
   });
-  cv.addEventListener('pointermove', e => {
-    if (!drag) return;
-    theta -= (e.clientX - px) * 0.006;
-    phi = Math.max(0.62, Math.min(1.62, phi - (e.clientY - py) * 0.004));
-    px = e.clientX; py = e.clientY;
+  canvas.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1 && drag && drag.x !== undefined) {
+      theta -= (e.clientX - drag.x) * 0.0052;
+      phi = clamp(phi - (e.clientY - drag.y) * 0.0045, 0.42, 1.52);
+      drag = { x: e.clientX, y: e.clientY };
+      moved = true; applyCamera();
+    } else if (pts.size === 2 && drag && drag.dist) {
+      const d = touchDist();
+      radius = clamp(radius * (drag.dist / Math.max(d, 1)), 2200, 42000);
+      drag = { dist: d }; moved = true; applyCamera();
+    }
   });
-  const stop = () => { drag = false; };
-  cv.addEventListener('pointerup', stop);
-  cv.addEventListener('pointercancel', stop);
-  cv.addEventListener('wheel', e => {
+  const endPointer = e => {
+    pts.delete(e.pointerId);
+    if (pts.size === 1) { const p = [...pts.values()][0]; drag = { x: p.x, y: p.y }; }
+    else drag = null;
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', e => {
     e.preventDefault();
-    radius = Math.max(2600, Math.min(12000, radius + e.deltaY * 2.2));
+    radius = clamp(radius * (1 + e.deltaY * 0.0011), 2200, 42000);
+    moved = true; applyCamera();
   }, { passive: false });
 
-  const resetBtn = document.getElementById('previewReset');
-  if (resetBtn) resetBtn.onclick = () => homeView();
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(r.width, 1), h = Math.max(r.height, 1);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    if (!moved) homeView();
+  }
+  new ResizeObserver(resize).observe(canvas.parentElement);
+  resize();
+
+  function setTheme(t) {
+    theme = t === 'oak' ? 'oak' : 'walnut';
+    meshes.forEach(m => {
+      const base = m.userData.base;
+      if (!base) return;
+      m.material.color.copy(lin(theme === 'oak' && OAK[base] ? OAK[base] : base));
+    });
+  }
 
   const clock = new THREE.Clock();
-  function animate() {
-    requestAnimationFrame(animate);
-    const t = clock.elapsedTime;
-    fishes.forEach(f => {
-      f.m.position.x = -tw / 2 + tw * 0.5 + Math.sin(t * f.sp + f.ph) * f.amp;
-      f.m.position.y = f.y + Math.sin(t * 1.3 + f.ph) * 12;
-      f.m.rotation.y = Math.cos(t * f.sp + f.ph) > 0 ? 0 : Math.PI;
+  function loop() {
+    requestAnimationFrame(loop);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    fish.forEach(f => {
+      f.t += f.sp * dt;
+      f.g.position.set(
+        tx + Math.cos(f.t) * f.rx,
+        f.y + Math.sin(f.t * 1.6) * f.ry * 0.5,
+        tz + TD / 2 + Math.sin(f.t) * f.rz
+      );
+      f.g.rotation.y = -f.t + Math.PI / 2;
     });
-    updateCam();
     renderer.render(scene, camera);
   }
-  resize(); updateCam(); animate();
+  loop();
 
-  window.PREVIEW3D = {
-    resetView: homeView,
-    setTheme(t) {
-      theme = t === 'oak' ? 'oak' : 'walnut';
-      wood.forEach(m => { m.material = mat(theme === 'oak' ? OAK_WOOD : C.walnut); });
-    }
-  };
+  window.PREVIEW3D = { setTheme, resetView: homeView };
 })();

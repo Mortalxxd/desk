@@ -86,7 +86,7 @@
     const black = g.col === WW.COLOR.walnut || g.thick === 25;
     const sw = 3050, sh = 1220;
     const r = nest(g.items, sw, sh, 4);
-    return { key: k, thick: g.thick, col: g.col, name: g.thick === 9 ? '背板 9mm · ' + (g.col === WW.COLOR.walnut ? '胡桃色' : '月灰色') : g.thick === 25 ? '胡桃台面 25mm' : (black ? '胡桃色柜体板 18mm' : '月灰色柜体板 18mm'), sheetW: sw, sheetH: sh, ...r };
+    return { key: k, thick: g.thick, col: g.col, name: g.thick === 9 ? '背板 9mm · ' + (g.col === WW.COLOR.walnut ? '胡桃色' : '米白色') : g.thick === 25 ? '胡桃台面 25mm' : (black ? '胡桃色柜体板 18mm' : '米白色柜体板 18mm'), sheetW: sw, sheetH: sh, ...r };
   });
 
   /* 五金 */
@@ -120,7 +120,7 @@
   HARDWARE[HARDWARE.length - 1].qty = Math.round(edgeMeters * 1.15);
 
   const COST = [
-    { group: '柜体板 18mm 月灰', qty: NEST.filter(n => n.thick === 18 && n.col === WW.COLOR.interior).reduce((s, n) => s + n.sheets.length, 0), unit: '张', price: 195 },
+    { group: '柜体板 18mm 米白', qty: NEST.filter(n => n.thick === 18 && n.col === WW.COLOR.interior).reduce((s, n) => s + n.sheets.length, 0), unit: '张', price: 195 },
     { group: '柜体板 18mm 胡桃', qty: NEST.filter(n => n.thick === 18 && n.col === WW.COLOR.walnut).reduce((s, n) => s + n.sheets.length, 0), unit: '张', price: 300 },
     { group: '背板 9mm', qty: NEST.filter(n => n.thick === 9).reduce((s, n) => s + n.sheets.length, 0), unit: '张', price: 95 },
     { group: '台面 25mm 胡桃', qty: NEST.filter(n => n.thick === 25).reduce((s, n) => s + n.sheets.length, 0), unit: '张', price: 460 }

@@ -2,8 +2,8 @@
 (function () {
   const B = window.WWBOM, stats = B.stats, fmt = n => new Intl.NumberFormat('zh-CN').format(Math.round(n));
   const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
-  const colorName = p => p.col === WW.COLOR.walnut ? '胡桃色' : p.col === WW.COLOR.walnutLight ? '胡桃浅' : '月灰色';
-  const matName = p => p.thick === 9 ? '背板' : p.thick === 25 ? '胡桃台面' : p.thick === 15 ? '多层板' : p.thick === 5 ? '底板' : (p.col === WW.COLOR.walnut ? '胡桃色板' : '月灰板');
+  const colorName = p => p.col === WW.COLOR.walnut ? '胡桃色' : p.col === WW.COLOR.walnutLight ? '胡桃浅' : '米白色';
+  const matName = p => p.thick === 9 ? '背板' : p.thick === 25 ? '胡桃台面' : p.thick === 15 ? '多层板' : p.thick === 5 ? '底板' : (p.col === WW.COLOR.walnut ? '胡桃色板' : '米白板');
 
   /* 规格 */
   const specs = [
@@ -49,7 +49,7 @@
       sheets += `<figure class="sheet-fig" data-sheet="${si}">${svg}<figcaption>第 ${si + 1} 张 · 利用率 ${shUtil}%</figcaption></figure>`;
     });
     card.innerHTML = `<header><h3>${g.name}</h3><p>${g.sheets.length} 张 · 规格 ${g.sheetW}×${g.sheetH} · 损耗 ${waste}%</p></header>
-      <div class="sheet-grid">${sheets}</div><p class="fine">深色为胡桃色饰面件，浅色为月灰色件；编号对应拆单表。</p>`;
+      <div class="sheet-grid">${sheets}</div><p class="fine">深色为胡桃色饰面件，浅色为米白色件；编号对应拆单表。</p>`;
     nl.appendChild(card);
   });
 
