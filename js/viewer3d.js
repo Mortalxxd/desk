@@ -51,6 +51,7 @@
   const movers = [];
   let explodeV = 0;
   let showFronts = true, showBacks = true;
+  let pickMode = 'anim';
   function applyLayers() {
     meshes.forEach(m => {
       const k = m.userData.p.kind;
@@ -218,8 +219,12 @@
     const p = local(e);
     ray.setFromCamera(new THREE.Vector2(p.x / el.clientWidth * 2 - 1, -(p.y / el.clientHeight) * 2 + 1), camera);
     const hit = ray.intersectObjects(meshes.filter(m => m.visible), false)[0];
-    selectMesh(hit ? hit.object : null);
-    if (hit) toggleFront(hit.object);
+    if (pickMode === 'info') {
+      selectMesh(hit ? hit.object : null);
+    } else {
+      selectMesh(null);
+      if (hit) toggleFront(hit.object);
+    }
   }
 
   function resize() {
@@ -235,6 +240,25 @@
     const narrow = camera.aspect < 1;
     radius = Math.max((W / 2 + 950) / Math.tan(hf / 2) * (narrow ? 1.15 : 1.08), H / 2 / Math.tan(v / 2) * 1.15, 7000);
     target.set(0, 1350, 0); theta = narrow ? 0.16 : 0.32; phi = 1.36;
+  }
+  /* 左右 45° 侧视：逐步拉远，直到整墙四角都落在画面安全区内 */
+  function sideView(dir) {
+    target.set(0, 1300, 0);
+    theta = dir * 0.78;
+    phi = 1.36;
+    const corners = [];
+    [CX, -CX].forEach(x => [0, H].forEach(y => [-270, 320].forEach(z => corners.push(V(x, y, z)))));
+    radius = 6000;
+    for (let i = 0; i < 24; i++) {
+      updateCam();
+      camera.updateMatrixWorld();
+      const fit = corners.every(p => {
+        const q = p.clone().project(camera);
+        return Math.abs(q.x) <= 0.9 && Math.abs(q.y) <= 0.86;
+      });
+      if (fit) break;
+      radius *= 1.06;
+    }
   }
   function updateCam() {
     camera.position.set(
@@ -285,6 +309,11 @@
       if (selected) selBox.setFromObject(selected);
     },
     setDims(mode) { dimOver.visible = mode !== 'off'; dimAll.visible = mode === 'all'; },
+    setPickMode(v) {
+      pickMode = v === 'info' ? 'info' : 'anim';
+      if (pickMode !== 'info') selectMesh(null);
+    },
+    getPickMode() { return pickMode; },
     setFronts(v) { showFronts = !!v; applyLayers(); },
     setBacks(v) { showBacks = !!v; applyLayers(); },
     getLayers() { return { fronts: showFronts, backs: showBacks }; },
@@ -294,13 +323,9 @@
     },
     getTheme() { return theme; },
     view(name) {
-      if (name === 'all') { fitView(); }
-      if (name === 'left') { target.set(-2400, 1450, 0); radius = 4200; theta = 0.22; phi = 1.42; }
-      if (name === 'mid') { target.set(220, 1350, 0); radius = 4800; theta = 0.18; phi = 1.4; }
-      if (name === 'tv') { target.set(1150, 1200, 0); radius = 3600; theta = 0.12; phi = 1.44; }
-      if (name === 'right') { target.set(3200, 1350, 0); radius = 3800; theta = -0.2; phi = 1.4; }
-      if (name === 'top') { theta = 0.0001; phi = 0.34; radius = 9500; target.set(0, 1200, 0); }
-      if (name === 'side') { theta = 1.35; phi = 1.5; radius = 6000; target.set(0, 1300, 0); }
+      if (name === 'all') fitView();
+      if (name === 'sideL') sideView(-1);
+      if (name === 'sideR') sideView(1);
     },
     reset() { this.setExplode(0); selectMesh(null); fitView(); }
   };

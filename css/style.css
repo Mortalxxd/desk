@@ -363,6 +363,15 @@ section[id] { scroll-margin-top: calc(var(--topbar-h) + 8px); }
   background: rgba(42, 36, 28, .2);
 }
 
+.chip-tag {
+  flex: none;
+  align-self: center;
+  padding: 0 2px;
+  color: var(--ink-3);
+  font-size: 11px;
+  letter-spacing: .06em;
+}
+
 .chip {
   flex: none;
   height: 32px;

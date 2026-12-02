@@ -157,6 +157,20 @@
       }
     };
   });
+  const hint = document.querySelector('.viewer-hint');
+  const PICK_HINT = { anim: '点击柜门 / 上翻门 / 抽屉可开合', info: '点击构件查看尺寸、材质与封边' };
+  document.querySelectorAll('#pickMode [data-pick]').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#pickMode [data-pick]').forEach(x => {
+        const on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on);
+      });
+      const v = v3();
+      if (v) v.setPickMode(b.dataset.pick);
+      if (hint) hint.textContent = PICK_HINT[b.dataset.pick];
+    };
+  });
   document.querySelectorAll('[data-theme]').forEach(b => {
     b.onclick = () => {
       document.querySelectorAll('[data-theme]').forEach(x => {

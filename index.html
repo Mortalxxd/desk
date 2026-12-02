@@ -54,19 +54,15 @@
       <div>
         <p class="kicker">01 / INTERACTIVE MODEL</p>
         <h2>3D 整体模型</h2>
-        <p class="sub">单指旋转 · 双指缩放 · 点选构件查看尺寸 · 点击柜门开合 · 滑杆拆解 · 切换尺寸标注</p>
+        <p class="sub">单指旋转 · 双指缩放 · 点击模式可切换柜门开合 / 构件信息 · 滑杆拆解 · 切换尺寸标注</p>
       </div>
     </header>
     <div class="viewer-shell">
       <div class="viewer-tools">
         <div class="chip-row" id="views3d">
           <button class="chip on" data-view="all">整体</button>
-          <button class="chip" data-view="left">左段</button>
-          <button class="chip" data-view="mid">中段</button>
-          <button class="chip" data-view="tv">电视区</button>
-          <button class="chip" data-view="right">右段</button>
-          <button class="chip" data-view="side">侧视</button>
-          <button class="chip" data-view="top">顶视</button>
+          <button class="chip" data-view="sideL">左侧视</button>
+          <button class="chip" data-view="sideR">右侧视</button>
         </div>
         <div class="chip-row" id="layers3d">
           <button class="chip" data-layer="fronts" aria-pressed="false">隐藏柜门</button>
@@ -74,6 +70,11 @@
           <span class="chip-sep" aria-hidden="true"></span>
           <button class="chip on" data-theme="walnut" aria-pressed="true">深胡桃</button>
           <button class="chip" data-theme="oak" aria-pressed="false">原木色</button>
+        </div>
+        <div class="chip-row" id="pickMode">
+          <span class="chip-tag">点击模式</span>
+          <button class="chip on" data-pick="anim" aria-pressed="true">柜门开合</button>
+          <button class="chip" data-pick="info" aria-pressed="false">构件信息</button>
         </div>
       </div>
       <canvas id="viewer3d"></canvas>
