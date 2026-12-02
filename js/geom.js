@@ -2,7 +2,7 @@
 (function () {
   const T = 18, BACK = 9, CT = 25, GAP = 2;
   const COLOR = {
-    grey: '#b9bcb6', greyDark: '#a3a69f', walnut: '#6e4b33', walnutLight: '#8a6244',
+    grey: '#b9bcb6', greyDark: '#a3a69f', walnut: '#5f3f2b', walnutLight: '#7a5439',
     interior: '#e4e0d6', backGrey: '#d7d2c7', niche: '#4a3324', tv: '#1b1d21', steel: '#8e9399'
   };
   const PARTS = [];
@@ -75,7 +75,9 @@
     [1, 2].forEach(i => side('B-13', `餐边柜上翻柜-竖隔板${i}`, 'B', x0 + T + i * bayW, 1598, 0, 264, cd2, COLOR.interior));
     for (let i = 0; i < 3; i++) front('B-D' + (7 + i), `餐边柜上翻门${i + 1}`, 'B', x0 + i * 800, 1580, cd2, 800, 300, COLOR.walnut, '上翻门，胡桃色，顶部铰链向上开启，柜体相对 350 顶柜内退 70', 'flap');
     // 中空 1000-1580，不设台面/层板
-    part('B-14', '餐边柜-中空背板', 'B', x0 + T, 1000, 0, W - 2 * T, 580, BACK, '9', COLOR.walnut, '无', '胡桃色可见背板，通高至 1580', 'back', [0, 0, -1]);
+    part('B-14', '餐边柜-中空背板', 'B', x0 + T, 1000, 0, W - 2 * T, 580, 18, '18', COLOR.walnut, '无', '18mm 结构背板，2400 长跨抗剪、校正柜体', 'back', [0, 0, -1]);
+    // 上柜承托条：18×50，膨胀螺栓固定墙体，上翻柜与顶柜坐落其上
+    horiz('B-15', '餐边柜-上柜承托条', 'B', x0 + T, 1580 - T, 0, W - 2 * T, 50, '18', COLOR.interior, '无', '18×50 承托条，@600 膨胀螺栓固定墙体');
     // 底柜 0-1000，深 500
     const D3 = 500, cd3 = D3 - T, iw3 = W - 2 * T;
     side('B-16', '餐边柜底柜-左侧板', 'B', x0, 0, 0, 1000, cd3, COLOR.interior);
@@ -137,14 +139,17 @@
     side('D-17', '电视区-左竖隔板', 'D', x0 + 465, tvY + T, 0, tvH - 2 * T, cd, COLOR.interior);
     side('D-18', '电视区-右竖隔板', 'D', x0 + W - 465 - T, tvY + T, 0, tvH - 2 * T, cd, COLOR.interior);
     part('D-19', '电视区-电视背板', 'D', x0 + 465 + T, tvY + T, 0, W - 2 * (465 + T), tvH - 2 * T, BACK, '9', COLOR.niche, '无', '胡桃色电视背板', 'back', [0, 0, -1]);
+    // 电视位左右格子背板（左侧关柜、右侧开放格），补齐后不再直接见墙
+    part('D-29', '电视区-左侧柜背板', 'D', x0 + T, tvY + T, 0, 465 - T, tvH - 2 * T, BACK, '9', COLOR.walnut, '无', '左侧关柜背板，胡桃色', 'back', [0, 0, -1]);
+    part('D-30', '电视区-右侧开放格背板', 'D', x0 + W - 465, tvY + T, 0, 465 - T, tvH - 2 * T, BACK, '9', COLOR.walnut, '无', '右侧开放格背板，胡桃色', 'back', [0, 0, -1]);
     // 左侧关柜（门），右侧开放格（2 层板）
-    const sideBay = 465 - 2 * T;
-    for (let i = 0; i < 2; i++) shelf('D-20', `电视区右侧开放格-层板${i + 1}`, 'D', x0 + W - 465 + T, tvY + T + (i + 1) * ((tvH - 2 * T - 2 * T) / 3 + T), BACK, sideBay, cd - BACK - 4, COLOR.walnut, '右侧开放格，胡桃色');
+    const sideBay = 465 - T;
+    for (let i = 0; i < 2; i++) shelf('D-20', `电视区右侧开放格-层板${i + 1}`, 'D', x0 + W - 465, tvY + T + (i + 1) * ((tvH - 2 * T - 2 * T) / 3 + T), BACK, sideBay, cd - BACK - 4, COLOR.walnutLight, '右侧开放格，胡桃色');
     front('D-D10', '电视区-左侧柜门', 'D', x0, tvY, cd, 465, tvH, COLOR.walnut, '左侧胡桃色关闭柜门');
     // 电视占位 85"
     part('D-TV', '电视占位 85吋', 'D', x0 + 465 + T + ((W - 2 * (465 + T)) - 1882) / 2, tvY + (tvH - 1058) / 2, 70, 1882, 1058, 45, 'tv', COLOR.tv, '无', '85吋 16:9 约 1882×1058，实际以型号复核', 'tv', [0, 0, 1.6]);
     // 中空 250-530
-    part('D-21', '电视柜-中空背板', 'D', x0 + T, 250, 0, iw, 255, BACK, '9', COLOR.walnut, '无', '胡桃色可见背板', 'back', [0, 0, -1]);
+    part('D-21', '电视柜-中空背板', 'D', x0 + T, 250, 0, iw, 255, 18, '18', COLOR.walnut, '无', '18mm 结构背板，2880 长跨抗剪、校正柜体', 'back', [0, 0, -1]);
     part('D-22', '电视柜-中空台面', 'D', x0, 505, 0, W, CT, 350, '25', COLOR.walnut, '前边+两端', '胡桃色台面', 'counter', [0, 0.8, 0.4]);
     // 抽屉段 0-250
     side('D-23', '电视柜抽屉段-左侧板', 'D', x0, 0, 0, 250, cd, COLOR.interior);
@@ -152,6 +157,7 @@
     horiz('D-25', '电视柜抽屉段-顶板', 'D', x0 + T, 250 - T, 0, iw, cd);
     horiz('D-26', '电视柜抽屉段-底板', 'D', x0 + T, 0, 0, iw, cd);
     back('D-27', '电视柜抽屉段-背板', 'D', x0 + T, T, 0, iw, 214);
+
     for (let i = 1; i < 6; i++) side('D-28', `电视柜抽屉段-竖隔板${i}`, 'D', x0 + T + i * ((iw - 5 * T) / 6 + T), T, 0, 214, cd, COLOR.interior);
     for (let i = 0; i < 6; i++) front('D-D' + (11 + i), `电视柜-抽屉面${i + 1}`, 'D', x0 + i * 480, 0, cd, 480, 250, COLOR.grey, '6 只抽屉均分，单只约 480', 'drawer');
   })();

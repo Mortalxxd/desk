@@ -141,6 +141,22 @@
       v3() && v3().view(b.dataset.view);
     };
   });
+  document.querySelectorAll('#layers3d .chip').forEach(b => {
+    b.onclick = () => {
+      const hidden = !b.classList.contains('on');
+      b.classList.toggle('on', hidden);
+      b.setAttribute('aria-pressed', hidden);
+      const v = v3();
+      if (!v) return;
+      if (b.dataset.layer === 'fronts') {
+        v.setFronts(!hidden);
+        b.textContent = hidden ? '显示柜门' : '隐藏柜门';
+      } else {
+        v.setBacks(!hidden);
+        b.textContent = hidden ? '显示背板' : '隐藏背板';
+      }
+    };
+  });
   const ex = $('#explode');
   ex.oninput = () => v3() && v3().setExplode(+ex.value / 100);
   document.querySelectorAll('#dimsToggle button').forEach(b => {

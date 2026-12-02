@@ -41,6 +41,15 @@
   const model = new THREE.Group(); scene.add(model);
   const meshes = [];
   const flaps = [];
+  let showFronts = true, showBacks = true;
+  function applyLayers() {
+    meshes.forEach(m => {
+      const k = m.userData.p.kind;
+      if (k === 'door' || k === 'drawer' || k === 'flap') m.visible = showFronts;
+      else if (k === 'back') m.visible = showBacks;
+    });
+    if (selected && !selected.visible) selectMesh(null);
+  }
   const edgeMat = new THREE.LineBasicMaterial({ color: lin('#3a3228'), transparent: true, opacity: 0.36 });
   PARTS.forEach(p => {
     const geo = boxGeo(p.w, p.h, p.d);
@@ -164,7 +173,7 @@
   function pick(e) {
     const p = local(e);
     ray.setFromCamera(new THREE.Vector2(p.x / el.clientWidth * 2 - 1, -(p.y / el.clientHeight) * 2 + 1), camera);
-    const hit = ray.intersectObjects(meshes, false)[0];
+    const hit = ray.intersectObjects(meshes.filter(m => m.visible), false)[0];
     selectMesh(hit ? hit.object : null);
   }
 
@@ -225,6 +234,9 @@
       if (selected) selBox.setFromObject(selected);
     },
     setDims(mode) { dimOver.visible = mode !== 'off'; dimAll.visible = mode === 'all'; },
+    setFronts(v) { showFronts = !!v; applyLayers(); },
+    setBacks(v) { showBacks = !!v; applyLayers(); },
+    getLayers() { return { fronts: showFronts, backs: showBacks }; },
     view(name) {
       if (name === 'all') { fitView(); }
       if (name === 'left') { target.set(-2400, 1450, 0); radius = 4200; theta = 0.22; phi = 1.42; }

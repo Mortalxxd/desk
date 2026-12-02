@@ -6,7 +6,7 @@
   const rect = (x, y, w, h, fill, extra = '') => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${fill}" ${extra}/>`;
   const line = (x1, y1, x2, y2, cls = 'ln') => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" class="${cls}"/>`;
   const txt = (x, y, t, cls = 'tx', anchor = 'start', size = 56) => `<text x="${n(x)}" y="${n(y)}" class="${cls}" text-anchor="${anchor}" font-size="${size}">${t}</text>`;
-  const fill = p => p.col === C.walnut ? '#7a5638' : p.col === C.walnutLight ? '#96704f' : p.col === C.niche ? '#4a3324' : p.col === C.tv ? '#23262b' : '#c3c6bf';
+  const fill = p => p.col === C.walnut ? '#6a472c' : p.col === C.walnutLight ? '#84603f' : p.col === C.niche ? '#3f2a1d' : p.col === C.tv ? '#23262b' : '#c3c6bf';
 
   function dimH(x1, x2, y, label, size = 52) {
     return line(x1, y - 22, x1, y + 22, 'ln-dim') + line(x2, y - 22, x2, y + 22, 'ln-dim') +
@@ -25,12 +25,13 @@
     WW.MODULES.filter(m => !modKeys || modKeys.includes(m.k)).forEach(m => {
       s += rect(m.x, S(m.h), m.w, m.h, 'url(#frame)', 'class="mod-bg"');
     });
-    P.filter(p => p.kind === 'back' && (!modKeys || modKeys.includes(p.mod))).forEach(p => { s += rect(p.x, S(p.y + p.h), p.w, p.h, '#5a3d2a', 'class="back-fill"'); });
+    P.filter(p => p.kind === 'back' && (!modKeys || modKeys.includes(p.mod))).forEach(p => { s += rect(p.x, S(p.y + p.h), p.w, p.h, '#4b3021', 'class="back-fill"'); });
     P.filter(p => p.kind === 'counter' && (!modKeys || modKeys.includes(p.mod))).forEach(p => {
-      s += rect(p.x, S(p.y + p.h), p.w, p.h, '#6e4b33');
-      s += rect(p.x, S(p.y + p.h), p.w, 6, '#a9825e');
+      s += rect(p.x, S(p.y + p.h), p.w, p.h, '#5f3f2b');
+      s += rect(p.x, S(p.y + p.h), p.w, 6, '#a07850');
     });
     P.filter(p => p.kind === 'tv' && (!modKeys || modKeys.includes(p.mod))).forEach(p => { s += rect(p.x, S(p.y + p.h), p.w, p.h, '#1f2226', 'rx="6"'); });
+    P.filter(p => p.kind === 'shelf' && (!modKeys || modKeys.includes(p.mod))).forEach(p => { s += rect(p.x, S(p.y + p.h), p.w, p.h, fill(p), 'class="shelf"'); });
     P.filter(p => ['door', 'drawer', 'flap'].includes(p.kind) && (!modKeys || modKeys.includes(p.mod))).forEach(p => {
       s += rect(p.x, S(p.y + p.h), p.w, p.h, fill(p), 'class="front" rx="2"');
     });
@@ -121,14 +122,16 @@
       s += R(0, 1580, 9, 300, '#d7d2c7');
       s += R(0, 1580, 280, 18, '#dcd5c6');
       s += R(0, 1862, 280, 18, '#dcd5c6');
-      s += R(262, 1580, 18, 300, '#7a5638');
+      s += R(262, 1580, 18, 300, '#6a472c');
       /* 门板开启位：绕顶部门缝 (280,1880) 向上翻开，虚线表示 */
       s += `<g transform="rotate(-70 280 ${h - 1880})">${rect(262, h - 1880, 18, 300, 'none', 'class="flap-open"')}</g>`;
       s += `<path d="M 280 ${h - 1880} A 300 300 0 0 0 562 ${h - 1777}" fill="none" class="cl" marker-end="url(#arw)"/>`;
       s += `<circle cx="280" cy="${h - 1880}" r="9" fill="#fffdf7" stroke="#8a5a33" stroke-width="4"/>`;
       s += R(0, 1000, 500, 580, '#f2ecdf');
       s += R(0, 1000, 500, 580, 'none', 'class="outline"');
-      s += R(0, 1000, 9, 580, '#5a3d2a');
+      s += R(0, 1000, 18, 580, '#4b3021');
+      s += R(0, 1562, 50, 18, '#c3c6bf');
+      s += R(0, 1562, 50, 18, 'none', 'class="outline"');
       s += R(0, 0, 500, 1000, '#f2ecdf');
       s += R(0, 0, 500, 1000, 'none', 'class="outline"');
       s += R(482, 0, 18, 1000, '#c3c6bf');
@@ -149,13 +152,13 @@
       s += R(332, 530, 18, 1150, '#c3c6bf');
       s += R(62, 576, 45, 1058, '#23262b');
       s += R(0, 250, 350, 280, 'none', 'class="outline"');
-      s += R(0, 250, 9, 280, '#5a3d2a');
+      s += R(0, 250, 18, 280, '#4b3021');
       s += R(0, 0, 350, 250, 'none', 'class="outline"');
       s += R(332, 0, 18, 250, '#c3c6bf');
-      s += R(0, 505, 350, 25, '#6e4b33');
+      s += R(0, 505, 350, 25, '#5f3f2b');
       s += R(0, 1680, 350, 200, '#ece5d6');
       s += R(0, 1680, 350, 200, 'none', 'class="outline"');
-      s += R(332, 1680, 18, 200, '#7a5638');
+      s += R(332, 1680, 18, 200, '#6a472c');
       s += `<g transform="rotate(-70 350 ${h - 1880})">${rect(332, h - 1880, 18, 200, 'none', 'class="flap-open"')}</g>`;
       s += `<path d="M 350 ${h - 1880} A 200 200 0 0 0 538 ${h - 1812}" fill="none" class="cl" marker-end="url(#arw)"/>`;
       s += `<circle cx="350" cy="${h - 1880}" r="9" fill="#fffdf7" stroke="#8a5a33" stroke-width="4"/>`;
@@ -204,8 +207,8 @@
     const w = 332, h = 2700;
     let s = rect(0, 0, w, h, '#e4e0d6', 'class="outline"');
     for (let y = 100; y <= 2600; y += 32) {
-      s += `<circle cx="37" cy="${h - y}" r="5" fill="#7a5638"/>`;
-      s += `<circle cx="${w - 37}" cy="${h - y}" r="5" fill="#7a5638"/>`;
+      s += `<circle cx="37" cy="${h - y}" r="5" fill="#6a472c"/>`;
+      s += `<circle cx="${w - 37}" cy="${h - y}" r="5" fill="#6a472c"/>`;
     }
     s += dimV(-80, 0, h, '2700') + dimH(0, w, h + 80, '332');
     s += dimH(0, 37, h + 150, '37') + dimH(w - 37, w, h + 150, '37');

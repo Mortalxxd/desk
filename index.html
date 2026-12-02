@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
 <meta name="theme-color" content="#f4efe5">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236e4b33'/%3E%3Crect x='7' y='6' width='6' height='20' fill='%23f4efe5'/%3E%3Crect x='16' y='12' width='9' height='14' fill='%23f4efe5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235f3f2b'/%3E%3Crect x='7' y='6' width='6' height='20' fill='%23f4efe5'/%3E%3Crect x='16' y='12' width='9' height='14' fill='%23f4efe5'/%3E%3C/svg%3E">
 <title>一体柜设计交付 · 7800×2700</title>
 <meta name="description" content="餐边柜 + 电视柜一体背景墙：3D 模型、CAD 参数图、拆单下料、五金与工艺说明">
 <link rel="stylesheet" href="css/style.css">
@@ -19,6 +19,7 @@
     <nav id="nav" class="nav">
       <a href="#overview">概览</a>
       <a href="#model">3D</a>
+      <a href="#preview">方案</a>
       <a href="#drawings">图纸</a>
       <a href="#cutlist">拆单</a>
       <a href="#nesting">开料</a>
@@ -67,6 +68,10 @@
           <button class="chip" data-view="side">侧视</button>
           <button class="chip" data-view="top">顶视</button>
         </div>
+        <div class="chip-row" id="layers3d">
+          <button class="chip" data-layer="fronts" aria-pressed="false">隐藏柜门</button>
+          <button class="chip" data-layer="backs" aria-pressed="false">隐藏背板</button>
+        </div>
       </div>
       <canvas id="viewer3d"></canvas>
       <div class="viewer-hud">
@@ -87,6 +92,41 @@
       <button class="legend-toggle" id="legendToggle">构件索引 <span id="legendCount"></span></button>
       <div class="legend" id="legend" hidden></div>
     </div>
+    <div class="struct-note">
+      <strong>结构加强</strong>
+      <span>B 区 2400 / D 区 2880 长跨中空背板改为 18mm 结构背板，起抗剪与柜体校正作用；B 区上柜另设 18×50 承托条，@600 膨胀螺栓固定墙体，上柜重量直接传墙，不靠背板受力。</span>
+    </div>
+  </div>
+</section>
+
+<section id="preview" class="section alt">
+  <div class="wrap">
+    <header class="sec-head">
+      <div>
+        <p class="kicker">02 / EXTRA SCHEMES</p>
+        <h2>方案预览</h2>
+        <p class="sub">独立 3D 方案，仅作效果参考，不进入拆单、开料与预算。</p>
+      </div>
+    </header>
+    <div class="preview-grid">
+      <article class="preview-card">
+        <div class="preview-stage">
+          <canvas id="viewerC"></canvas>
+          <span class="preview-badge">方案 A</span>
+          <span class="preview-hint">拖动旋转 · 滚轮缩放</span>
+        </div>
+        <div class="preview-body">
+          <p class="preview-kicker">C 区 · 通高柜改造</p>
+          <h3>鱼缸展示柜</h3>
+          <ul class="preview-spec">
+            <li><span>0–1000</span> 双门储物</li>
+            <li><span>1000–1580</span> 鱼缸展示（净高 580）</li>
+            <li><span>1580–2700</span> 双门储物</li>
+          </ul>
+          <p class="preview-note">柜体 900×2700×350，鱼缸约 800×540×300，玻璃 8mm；满水约 110kg，底柜顶板需加 18mm 承重衬板并在跨中加撑。仅方案预览，未计入拆单与预算。</p>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -94,7 +134,7 @@
   <div class="wrap">
     <header class="sec-head">
       <div>
-        <p class="kicker">02 / CAD DRAWINGS</p>
+        <p class="kicker">03 / CAD DRAWINGS</p>
         <h2>2D 参数图纸</h2>
         <p class="sub">全部尺寸单位 mm。图纸可拖动、双指或按钮缩放，点右上角「⤢」全屏查看。</p>
       </div>
@@ -120,7 +160,7 @@
   <div class="wrap">
     <header class="sec-head">
       <div>
-        <p class="kicker">03 / CUT LIST</p>
+        <p class="kicker">04 / CUT LIST</p>
         <h2>拆单表</h2>
         <p class="sub">按 18mm 柜体板、9mm 背板、25mm 台面与抽屉盒分类。所有尺寸均为成品尺寸，未含封边余量。</p>
       </div>
@@ -141,7 +181,7 @@
   <div class="wrap">
     <header class="sec-head">
       <div>
-        <p class="kicker">04 / CUTTING PLAN</p>
+        <p class="kicker">05 / CUTTING PLAN</p>
         <h2>开料排版</h2>
         <p class="sub">标准大板 3050×1220（10 尺板），锯缝 4mm，允许旋转排版。以下为示意排版，生产前请以开料软件按纹理方向复核。</p>
       </div>
@@ -154,7 +194,7 @@
   <div class="wrap">
     <header class="sec-head">
       <div>
-        <p class="kicker">05 / HARDWARE &amp; TOOLS</p>
+        <p class="kicker">06 / HARDWARE &amp; TOOLS</p>
         <h2>五金与工具</h2>
         <p class="sub">五金数量按门板高度、抽屉数量与层板数推算；开工前按此表一次性备齐。</p>
       </div>
@@ -193,7 +233,7 @@
   <div class="wrap">
     <header class="sec-head">
       <div>
-        <p class="kicker">06 / BUILD SEQUENCE</p>
+        <p class="kicker">07 / BUILD SEQUENCE</p>
         <h2>制作与安装顺序</h2>
         <p class="sub">先地面找平、再分段组装、最后统一挂门调缝。每段完成后立即测对角线。</p>
       </div>
@@ -206,7 +246,7 @@
   <div class="wrap">
     <header class="sec-head">
       <div>
-        <p class="kicker">07 / QUALITY CHECK</p>
+        <p class="kicker">08 / QUALITY CHECK</p>
         <h2>验收清单</h2>
         <p class="sub">逐项打勾后再交付使用；建议保留本页作为验收依据。</p>
       </div>
@@ -219,7 +259,7 @@
   <div class="wrap">
     <header class="sec-head">
       <div>
-        <p class="kicker">08 / BUDGET</p>
+        <p class="kicker">09 / BUDGET</p>
         <h2>材料与预算估算</h2>
         <p class="sub">按开料张数计，含损耗；价格为指导价，不含运输、安装人工与电器。</p>
       </div>
@@ -238,7 +278,7 @@
   <div class="wrap">
     <header class="sec-head">
       <div>
-        <p class="kicker">09 / ASSUMPTIONS</p>
+        <p class="kicker">10 / ASSUMPTIONS</p>
         <h2>开工前必须确认</h2>
         <p class="sub">参数表未给出的项目按下列假定建模，下单前请逐条确认，尤其是板材厚度与操作台高度。</p>
       </div>
@@ -262,5 +302,6 @@
 <script src="js/render.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/viewer3d.js"></script>
+<script src="js/preview3d.js"></script>
 </body>
 </html>
