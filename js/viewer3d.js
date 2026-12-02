@@ -24,10 +24,10 @@
   const fill = new THREE.DirectionalLight(0xffffff, 0.27); fill.position.set(-5200, 2400, 4200); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xfff2dd, 0.24); rim.position.set(0, 3200, -6000); scene.add(rim);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26000, 14000), new THREE.MeshStandardMaterial({ color: lin(0xd9d5cc), roughness: 1 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26000, 14000), new THREE.MeshStandardMaterial({ color: lin(0x9c8163), roughness: 1 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -2; scene.add(floor);
-  const grid = new THREE.GridHelper(20000, 40, 0xc9c5bd, 0xd6d2ca);
-  grid.position.y = 0; grid.material.opacity = 0.55; grid.material.transparent = true; scene.add(grid);
+  const grid = new THREE.GridHelper(20000, 40, 0x7f6549, 0x8d7458);
+  grid.position.y = 0; grid.material.opacity = 0.4; grid.material.transparent = true; scene.add(grid);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(9000, 3200), new THREE.MeshStandardMaterial({ color: lin(0xd2d3ce), roughness: 1 }));
   wall.position.set(0, 1600, -270); scene.add(wall);
 

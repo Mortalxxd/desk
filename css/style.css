@@ -1193,14 +1193,36 @@ svg.cad .ap-grille { stroke: #8f9490; stroke-width: 3; opacity: .8; }
   right: 12px;
   bottom: 10px;
   display: flex;
-  gap: 6px;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(42, 36, 28, .1);
+  border-radius: 999px;
+  background: rgba(250, 247, 240, .6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .preview-themes .chip {
   height: 28px;
-  padding: 0 11px;
+  padding: 0 13px;
   font-size: 11.5px;
-  background: rgba(250, 247, 240, .92);
+  color: var(--ink-2);
+  background: transparent;
+  border-color: transparent;
+}
+
+.preview-themes .chip:hover {
+  color: var(--ink);
+  background: rgba(42, 36, 28, .07);
+  border-color: transparent;
+}
+
+.preview-themes .chip.on,
+.preview-themes .chip.on:hover {
+  color: var(--paper-2);
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 0 2px 6px rgba(42, 36, 28, .22);
 }
 
 .preview-reset {

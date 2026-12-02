@@ -22,7 +22,7 @@
   const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-6200, 2600, 4800); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xfff2dd, 0.22); rim.position.set(0, 3200, -6400); scene.add(rim);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(16000, 8000), new THREE.MeshStandardMaterial({ color: lin(0xd8d5cd), roughness: 1 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(16000, 8000), new THREE.MeshStandardMaterial({ color: lin(0x9c8163), roughness: 1 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -1, 1300); scene.add(floor);
 
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(9000, 3200), new THREE.MeshStandardMaterial({ color: lin(0xd2d3ce), roughness: 1 }));
@@ -59,12 +59,17 @@
   /* ---------- C 区：0-1000 双门 / 1000-1580 鱼缸 / 1580-2700 双门 ---------- */
   const X = 2900, W = 900, H = 2700, D = 350, T = 18, CD = D - T;
   const add = (x, y, z, w, h, d, col, edge) => box(X + x + CX, y, z + Z0, w, h, d, col, edge);
-  add(0, 0, 0, T, H, CD, C.interior, edgeLight);
-  add(W - T, 0, 0, T, H, CD, C.interior, edgeLight);
+  // 侧板在鱼缸段断开，让 900 长鱼缸完整贯通
+  [[0], [W - T]].forEach(([sx]) => {
+    add(sx, 0, 0, T, 1000, CD, C.interior, edgeLight);
+    add(sx, 1580, 0, T, H - 1580, CD, C.interior, edgeLight);
+  });
   add(T, H - T, 0, W - 2 * T, T, CD, C.interior, edgeLight);
   add(T, 0, 0, W - 2 * T, T, CD, C.interior, edgeLight);
   add(T, T, 0, W - 2 * T, H - 2 * T, 9, C.backGrey, edgeLight);
-  add(W / 2 - T / 2, T, 0, T, H - 2 * T, CD, C.interior, edgeLight);
+  // 中竖隔板只在鱼缸上下柜体段存在，鱼缸段不分割
+  add(W / 2 - T / 2, T, 0, T, 1000 - T, CD, C.interior, edgeLight);
+  add(W / 2 - T / 2, 1580, 0, T, H - 1580 - T, CD, C.interior, edgeLight);
   // 鱼缸上下横板
   add(T, 1000, 0, W - 2 * T, T, CD, C.walnut, edgeWood);
   add(T, 1562, 0, W - 2 * T, T, CD, C.walnut, edgeWood);
@@ -73,8 +78,8 @@
     for (let i = 0; i < 2; i++) add(i * 450 + 1, gy + 1, CD, 448, gh - 2, T, C.grey, edgeLight);
   });
 
-  /* ---------- 鱼缸 ---------- */
-  const TW = 800, TH = 540, TD = 300;
+  /* ---------- 鱼缸：900 长，完整跨在 C 区两组下柜上 ---------- */
+  const TW = 900, TH = 540, TD = 300;
   const tx = X + W / 2 + CX, ty = 1018, tz = 16 + Z0;
   const glassMat = new THREE.MeshStandardMaterial({ color: lin(0xdff0f5), roughness: 0.06, metalness: 0.05, transparent: true, opacity: 0.2, depthWrite: false });
   const glass = new THREE.Mesh(new THREE.BoxGeometry(TW, TH, TD), glassMat);
