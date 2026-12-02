@@ -1,0 +1,191 @@
+/* 一体柜几何模型（单位 mm）坐标：x 向右，y 向上，z 由背板 0 向前 */
+(function () {
+  const T = 18, BACK = 9, CT = 25, GAP = 2;
+  const COLOR = {
+    grey: '#b9bcb6', greyDark: '#a3a69f', walnut: '#6e4b33', walnutLight: '#8a6244',
+    interior: '#e4e0d6', backGrey: '#d7d2c7', niche: '#4a3324', tv: '#1b1d21', steel: '#8e9399'
+  };
+  const PARTS = [];
+  let seq = 0;
+  function add(p) {
+    p.id = ++seq;
+    p.col = p.col || (p.mat === 'walnut' ? COLOR.walnut : COLOR.interior);
+    PARTS.push(p);
+  }
+  // side panel
+  function side(ref, name, mod, x, y, z, h, d, col, note) {
+    add({ ref, name, mod, x, y, z, w: T, h, d, mat: '18', col, edge: '前边', note, kind: 'panel', ex: [x < 3900 ? -1 : 1, 0, 0] });
+  }
+  function horiz(ref, name, mod, x, y, z, w, d, mat, col, edge, note) {
+    add({ ref, name, mod, x, y, z, w, h: T, d, mat: mat || '18', col, edge: edge || '前边', note, kind: 'panel', ex: [0, y < 1350 ? -1 : 1, 0] });
+  }
+  function back(ref, name, mod, x, y, z, w, h, col) {
+    add({ ref, name, mod, x, y, z, w, h, d: BACK, mat: '9', col: col || COLOR.backGrey, edge: '无', note: '背板 9mm', kind: 'back', ex: [0, 0, -1] });
+  }
+  function shelf(ref, name, mod, x, y, z, w, d, col, note) {
+    add({ ref, name, mod, x, y, z, w, h: T, d, mat: '18', col, edge: '前边', note: note || '活动层板，层板托', kind: 'shelf', ex: [0, 0.55, 0.45] });
+  }
+  function front(ref, name, mod, x, y, z, w, h, col, note, kind) {
+    add({
+      ref, name, mod, x: x + GAP / 2, y: y + GAP / 2, z, w: w - GAP, h: h - GAP, d: T, mat: '18',
+      col, edge: '四边', note: note || '', kind: kind || 'door', ex: [0, 0, 1.4]
+    });
+  }
+  function part(ref, name, mod, x, y, z, w, h, d, mat, col, edge, note, kind, ex) {
+    add({ ref, name, mod, x, y, z, w, h, d, mat, col, edge, note, kind: kind || 'part', ex: ex || [0, 0, 1] });
+  }
+
+  /* ---------------- A 左通高柜 500×2700×350 ---------------- */
+  (function A() {
+    const x0 = 0, W = 500, H = 2700, D = 350, z0 = 0, cd = D - T, x1 = x0 + W, ix = x0 + T, iw = W - 2 * T;
+    side('A-01', '左通高柜-左侧板', 'A', x0, 0, z0, H, cd, COLOR.interior);
+    side('A-02', '左通高柜-右侧板', 'A', x1 - T, 0, z0, H, cd, COLOR.interior);
+    horiz('A-03', '左通高柜-顶板', 'A', ix, H - T, z0, iw, cd);
+    horiz('A-04', '左通高柜-底板', 'A', ix, 0, z0, iw, cd);
+    back('A-05', '左通高柜-背板', 'A', ix, T, z0, iw, H - 2 * T);
+    [1200, 1700, 2200].forEach((y, i) => shelf('A-06', `左通高柜-层板${i + 1}`, 'A', ix, y, z0 + BACK, iw, cd - BACK - 2, COLOR.interior, i === 0 ? '固定层板，距地 1200' : '活动层板'));
+    front('A-D1', '左通高柜-通高门', 'A', x0, 0, cd, W, H, COLOR.grey, '单门，6 只杯铰', 'door');
+  })();
+
+  /* ---------------- B 餐边柜 2400 宽 ---------------- */
+  (function B() {
+    const x0 = 500, W = 2400, x1 = x0 + W;
+    // 上柜 1880-2700，深 350
+    const D1 = 350, cd1 = D1 - T, iw1 = W - 2 * T;
+    side('B-01', '餐边柜上柜-左侧板', 'B', x0, 1880, 0, 820, cd1, COLOR.interior);
+    side('B-02', '餐边柜上柜-右侧板', 'B', x1 - T, 1880, 0, 820, cd1, COLOR.interior);
+    horiz('B-03', '餐边柜上柜-顶板', 'B', x0 + T, 2700 - T, 0, iw1, cd1);
+    horiz('B-04', '餐边柜上柜-底板', 'B', x0 + T, 1880, 0, iw1, cd1);
+    back('B-05', '餐边柜上柜-背板', 'B', x0 + T, 1898, 0, iw1, 784);
+    const bayW = (iw1 - 2 * T) / 3;
+    [1, 2].forEach(i => side('B-06', `餐边柜上柜-竖隔板${i}`, 'B', x0 + T + i * bayW, 1880 + T, 0, 820 - 2 * T, cd1, COLOR.interior));
+    for (let i = 0; i < 3; i++) {
+      const bx = x0 + T + i * (bayW + T);
+      shelf('B-07', `餐边柜上柜-层板${i + 1}`, 'B', bx, 1880 + (820 - T) / 2, BACK, bayW, cd1 - BACK - 4, COLOR.interior);
+      for (let j = 0; j < 2; j++) front('B-D' + (i * 2 + j + 1), `餐边柜上柜-门${i * 2 + j + 1}`, 'B', bx + j * (bayW / 2), 1880, cd1, bayW / 2, 820, COLOR.grey, '3 组对开门，单门约 400');
+    }
+    // 上翻柜 1580-1880，深 250
+    const D2 = 250, cd2 = D2 - T;
+    side('B-08', '餐边柜上翻柜-左侧板', 'B', x0, 1580, 0, 300, cd2, COLOR.interior);
+    side('B-09', '餐边柜上翻柜-右侧板', 'B', x1 - T, 1580, 0, 300, cd2, COLOR.interior);
+    horiz('B-10', '餐边柜上翻柜-顶板', 'B', x0 + T, 1880 - T, 0, iw1, cd2);
+    horiz('B-11', '餐边柜上翻柜-底板', 'B', x0 + T, 1580, 0, iw1, cd2);
+    back('B-12', '餐边柜上翻柜-背板', 'B', x0 + T, 1598, 0, iw1, 264);
+    [1, 2].forEach(i => side('B-13', `餐边柜上翻柜-竖隔板${i}`, 'B', x0 + T + i * bayW, 1598, 0, 264, cd2, COLOR.interior));
+    for (let i = 0; i < 3; i++) front('B-D' + (7 + i), `餐边柜上翻门${i + 1}`, 'B', x0 + i * 800, 1580, cd2, 800, 300, COLOR.walnut, '上翻门，胡桃色，柜体相对上柜内退', 'flap');
+    // 中空操作台 1000-1580
+    part('B-14', '餐边柜-中空背板', 'B', x0 + T, 1000, 0, W - 2 * T, 555, BACK, '9', COLOR.walnut, '无', '胡桃色可见背板', 'back', [0, 0, -1]);
+    part('B-15', '餐边柜-操作台面', 'B', x0, 1555, 0, W, CT, 500, '25', COLOR.walnut, '前边+两端', '胡桃色台面，前缘与底柜门平齐', 'counter', [0, 0.8, 0.4]);
+    // 底柜 0-1000，深 500
+    const D3 = 500, cd3 = D3 - T, iw3 = W - 2 * T;
+    side('B-16', '餐边柜底柜-左侧板', 'B', x0, 0, 0, 1000, cd3, COLOR.interior);
+    side('B-17', '餐边柜底柜-右侧板', 'B', x1 - T, 0, 0, 1000, cd3, COLOR.interior);
+    horiz('B-18', '餐边柜底柜-顶板', 'B', x0 + T, 1000 - T, 0, iw3, cd3);
+    horiz('B-19', '餐边柜底柜-底板', 'B', x0 + T, 0, 0, iw3, cd3);
+    back('B-20', '餐边柜底柜-背板', 'B', x0 + T, T, 0, iw3, 964);
+    const lb = (iw3 - 2 * T) / 3;
+    [1, 2].forEach(i => side('B-21', `餐边柜底柜-竖隔板${i}`, 'B', x0 + T + i * lb, T, 0, 964, cd3, COLOR.interior));
+    for (let i = 0; i < 4; i++) front('B-D' + (10 + i), `餐边柜底柜-门${i + 1}`, 'B', x0 + i * 400, 0, cd3, 400, 1000, COLOR.grey, '左侧 4 门，每 2 门对开');
+    for (let i = 0; i < 4; i++) front('B-D' + (14 + i), `餐边柜-抽屉面${i + 1}`, 'B', x0 + 1600, i * 250, cd3, 800, 250, COLOR.grey, '右侧抽屉区，4 只竖排', 'drawer');
+  })();
+
+  /* ---------------- C 通高高柜×2 900×2700×350 ---------------- */
+  (function C() {
+    const x0 = 2900, W = 900, H = 2700, D = 350, cd = D - T, iw = W - 2 * T;
+    side('C-01', '通高高柜-左侧板', 'C', x0, 0, 0, H, cd, COLOR.interior);
+    side('C-02', '通高高柜-右侧板', 'C', x0 + W - T, 0, 0, H, cd, COLOR.interior);
+    horiz('C-03', '通高高柜-顶板', 'C', x0 + T, H - T, 0, iw, cd);
+    horiz('C-04', '通高高柜-底板', 'C', x0 + T, 0, 0, iw, cd);
+    back('C-05', '通高高柜-背板', 'C', x0 + T, T, 0, iw, H - 2 * T);
+    side('C-06', '通高高柜-中竖隔板', 'C', x0 + W / 2 - T / 2, T, 0, H - 2 * T, cd, COLOR.interior, '双柜各宽 450');
+    const bayW = (iw - T) / 2;
+    for (let b = 0; b < 2; b++) {
+      const bx = x0 + T + b * (bayW + T);
+      for (let i = 0; i < 5; i++) shelf('C-07', `通高高柜-层板${b * 5 + i + 1}`, 'C', bx, T + (i + 1) * ((H - 2 * T - 5 * T) / 6 + T), BACK, bayW, cd - BACK - 4, COLOR.interior, '内部 6 格均分');
+    }
+    for (let i = 0; i < 2; i++) front('C-D' + (i + 1), `通高高柜-门${i + 1}`, 'C', x0 + i * 450, 0, cd, 450, H, COLOR.grey, '通高门，各 6 只杯铰');
+  })();
+
+  /* ---------------- D 电视柜区 2880×2700 ---------------- */
+  (function D() {
+    const x0 = 3800, W = 2880, H = 2700, D0 = 350, cd = D0 - T, iw = W - 2 * T;
+    // 顶柜 1880-2700
+    side('D-01', '电视柜顶柜-左侧板', 'D', x0, 1880, 0, 820, cd, COLOR.interior);
+    side('D-02', '电视柜顶柜-右侧板', 'D', x0 + W - T, 1880, 0, 820, cd, COLOR.interior);
+    horiz('D-03', '电视柜顶柜-顶板', 'D', x0 + T, 2700 - T, 0, iw, cd);
+    horiz('D-04', '电视柜顶柜-底板', 'D', x0 + T, 1880, 0, iw, cd);
+    back('D-05', '电视柜顶柜-背板', 'D', x0 + T, 1898, 0, iw, 784);
+    const tb = (iw - 2 * T) / 3;
+    [1, 2].forEach(i => side('D-06', `电视柜顶柜-竖隔板${i}`, 'D', x0 + T + i * tb, 1898, 0, 784, cd, COLOR.interior));
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 2; j++) front('D-D' + (i * 2 + j + 1), `电视柜顶柜-门${i * 2 + j + 1}`, 'D', x0 + i * 960 + j * 480, 1880, cd, 480, 820, COLOR.grey, '单门宽约 480');
+    }
+    // 上翻盖 1680-1880
+    side('D-07', '电视柜上翻盖-左侧板', 'D', x0, 1680, 0, 200, cd, COLOR.interior);
+    side('D-08', '电视柜上翻盖-右侧板', 'D', x0 + W - T, 1680, 0, 200, cd, COLOR.interior);
+    horiz('D-09', '电视柜上翻盖-顶板', 'D', x0 + T, 1880 - T, 0, iw, cd);
+    horiz('D-10', '电视柜上翻盖-底板', 'D', x0 + T, 1680, 0, iw, cd);
+    back('D-11', '电视柜上翻盖-背板', 'D', x0 + T, 1698, 0, iw, 164);
+    [1, 2].forEach(i => side('D-12', `电视柜上翻盖-竖隔板${i}`, 'D', x0 + T + i * tb, 1698, 0, 164, cd, COLOR.interior));
+    for (let i = 0; i < 3; i++) front('D-D' + (7 + i), `电视柜上翻盖${i + 1}`, 'D', x0 + i * 960, 1680, cd, 960, 200, COLOR.walnut, '上翻盖，胡桃色', 'flap');
+    // 电视中段 530-1680
+    const tvY = 530, tvH = 1150;
+    side('D-13', '电视区-左侧板', 'D', x0, tvY, 0, tvH, cd, COLOR.interior);
+    side('D-14', '电视区-右侧板', 'D', x0 + W - T, tvY, 0, tvH, cd, COLOR.interior);
+    horiz('D-15', '电视区-顶板', 'D', x0 + T, tvY + tvH - T, 0, iw, cd);
+    horiz('D-16', '电视区-底板', 'D', x0 + T, tvY, 0, iw, cd);
+    side('D-17', '电视区-左竖隔板', 'D', x0 + 465, tvY + T, 0, tvH - 2 * T, cd, COLOR.interior);
+    side('D-18', '电视区-右竖隔板', 'D', x0 + W - 465 - T, tvY + T, 0, tvH - 2 * T, cd, COLOR.interior);
+    part('D-19', '电视区-电视背板', 'D', x0 + 465 + T, tvY + T, 0, W - 2 * (465 + T), tvH - 2 * T, BACK, '9', COLOR.niche, '无', '胡桃色电视背板', 'back', [0, 0, -1]);
+    // 左侧关柜（门），右侧开放格（2 层板）
+    const sideBay = 465 - 2 * T;
+    for (let i = 0; i < 2; i++) shelf('D-20', `电视区右侧开放格-层板${i + 1}`, 'D', x0 + W - 465 + T, tvY + T + (i + 1) * ((tvH - 2 * T - 2 * T) / 3 + T), BACK, sideBay, cd - BACK - 4, COLOR.walnut, '右侧开放格，胡桃色');
+    front('D-D10', '电视区-左侧柜门', 'D', x0, tvY, cd, 465, tvH, COLOR.walnut, '左侧胡桃色关闭柜门');
+    // 电视占位 85"
+    part('D-TV', '电视占位 85吋', 'D', x0 + 465 + T + ((W - 2 * (465 + T)) - 1882) / 2, tvY + (tvH - 1058) / 2, 70, 1882, 1058, 45, 'tv', COLOR.tv, '无', '85吋 16:9 约 1882×1058，实际以型号复核', 'tv', [0, 0, 1.6]);
+    // 中空 250-530
+    part('D-21', '电视柜-中空背板', 'D', x0 + T, 250, 0, iw, 255, BACK, '9', COLOR.walnut, '无', '胡桃色可见背板', 'back', [0, 0, -1]);
+    part('D-22', '电视柜-中空台面', 'D', x0, 505, 0, W, CT, 350, '25', COLOR.walnut, '前边+两端', '胡桃色台面', 'counter', [0, 0.8, 0.4]);
+    // 抽屉段 0-250
+    side('D-23', '电视柜抽屉段-左侧板', 'D', x0, 0, 0, 250, cd, COLOR.interior);
+    side('D-24', '电视柜抽屉段-右侧板', 'D', x0 + W - T, 0, 0, 250, cd, COLOR.interior);
+    horiz('D-25', '电视柜抽屉段-顶板', 'D', x0 + T, 250 - T, 0, iw, cd);
+    horiz('D-26', '电视柜抽屉段-底板', 'D', x0 + T, 0, 0, iw, cd);
+    back('D-27', '电视柜抽屉段-背板', 'D', x0 + T, T, 0, iw, 214);
+    for (let i = 1; i < 6; i++) side('D-28', `电视柜抽屉段-竖隔板${i}`, 'D', x0 + T + i * ((iw - 5 * T) / 6 + T), T, 0, 214, cd, COLOR.interior);
+    for (let i = 0; i < 6; i++) front('D-D' + (11 + i), `电视柜-抽屉面${i + 1}`, 'D', x0 + i * 480, 0, cd, 480, 250, COLOR.grey, '6 只抽屉均分，单只约 480', 'drawer');
+  })();
+
+  /* ---------------- E 最右柜 1120×2700×350 ---------------- */
+  (function E() {
+    const x0 = 6680, W = 1120, H = 2700, D = 350, cd = D - T, iw = W - 2 * T;
+    // 顶柜 1880-2700
+    side('E-01', '最右柜顶柜-左侧板', 'E', x0, 1880, 0, 820, cd, COLOR.interior);
+    side('E-02', '最右柜顶柜-右侧板', 'E', x0 + W - T, 1880, 0, 820, cd, COLOR.interior);
+    horiz('E-03', '最右柜顶柜-顶板', 'E', x0 + T, 2700 - T, 0, iw, cd);
+    horiz('E-04', '最右柜顶柜-底板', 'E', x0 + T, 1880, 0, iw, cd);
+    back('E-05', '最右柜顶柜-背板', 'E', x0 + T, 1898, 0, iw, 784);
+    side('E-06', '最右柜顶柜-中竖隔板', 'E', x0 + W / 2 - T / 2, 1898, 0, 784, cd, COLOR.interior);
+    for (let i = 0; i < 2; i++) front('E-D' + (i + 1), `最右柜顶柜-门${i + 1}`, 'E', x0 + i * 560, 1880, cd, 560, 820, COLOR.grey, '单门宽约 560');
+    // 底柜 0-1880
+    side('E-07', '最右柜底柜-左侧板', 'E', x0, 0, 0, 1880, cd, COLOR.interior);
+    side('E-08', '最右柜底柜-右侧板', 'E', x0 + W - T, 0, 0, 1880, cd, COLOR.interior);
+    horiz('E-09', '最右柜底柜-顶板', 'E', x0 + T, 1880 - T, 0, iw, cd);
+    horiz('E-10', '最右柜底柜-底板', 'E', x0 + T, 0, 0, iw, cd);
+    back('E-11', '最右柜底柜-背板', 'E', x0 + T, T, 0, iw, 1844);
+    side('E-12', '最右柜底柜-中竖隔板', 'E', x0 + W / 2 - T / 2, T, 0, 1844, cd, COLOR.interior);
+    for (let i = 0; i < 2; i++) front('E-D' + (i + 3), `最右柜底柜-门${i + 1}`, 'E', x0 + i * 560, 0, cd, 560, 1880, COLOR.grey, '内部不设层板');
+  })();
+
+  window.WW = {
+    T, BACK, CT, GAP, COLOR, PARTS,
+    W: 7800, H: 2700, DMAX: 500,
+    MODULES: [
+      { k: 'A', name: '左通高柜', x: 0, w: 500, h: 2700, d: 350 },
+      { k: 'B', name: '餐边柜', x: 500, w: 2400, h: 2700, d: 500 },
+      { k: 'C', name: '通高高柜×2', x: 2900, w: 900, h: 2700, d: 350 },
+      { k: 'D', name: '电视柜区', x: 3800, w: 2880, h: 2700, d: 350 },
+      { k: 'E', name: '最右柜', x: 6680, w: 1120, h: 2700, d: 350 }
+    ]
+  };
+})();

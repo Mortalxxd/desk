@@ -1,0 +1,16 @@
+# 本地预览 / 截图 / 部署打包产物
+.screenshots/
+shots/
+.trae-html-share-packages/
+.uploads/
+*.zip
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 依赖与构建（本项目为纯静态页，通常不会产生）
+node_modules/
+dist/

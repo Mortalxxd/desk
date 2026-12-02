@@ -1,0 +1,160 @@
+/* 页面内容渲染：规格、表格、步骤、清单 */
+(function () {
+  const B = window.WWBOM, stats = B.stats, fmt = n => new Intl.NumberFormat('zh-CN').format(Math.round(n));
+  const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
+  const colorName = p => p.col === WW.COLOR.walnut ? '胡桃色' : p.col === WW.COLOR.walnutLight ? '胡桃浅' : '月灰色';
+  const matName = p => p.thick === 9 ? '背板' : p.thick === 25 ? '胡桃台面' : p.thick === 15 ? '多层板' : p.thick === 5 ? '底板' : (p.col === WW.COLOR.walnut ? '胡桃色板' : '月灰板');
+
+  /* 规格 */
+  const specs = [
+    ['总宽', '7800', 'mm'], ['总高', '2700', 'mm'], ['进深', '350 / 500', 'mm'],
+    ['投影面积', '21.06', 'm²'], ['柜体板', '18', 'mm'], ['背板', '9', 'mm']
+  ];
+  specs.forEach(([k, v, u]) => {
+    const d = el('div'); d.innerHTML = `<dt>${k}</dt><dd>${v}<small>${u}</small></dd>`; $('#specs').appendChild(d);
+  });
+
+  /* 拆单表 */
+  const tb = $('#cutTable tbody');
+  const rows = B.CUT.map(p => ({ ...p }));
+  B.DRAWER_PARTS.forEach((p, i) => rows.push({ ref: 'DRW-' + String(i + 1).padStart(2, '0'), name: p.name, qty: p.qty, L: p.L, Wd: p.Wd, thick: p.thick, mat: p.mat, col: null, edge: p.edge, note: '抽屉盒' }));
+  rows.forEach(p => {
+    const tr = el('tr');
+    const mat = matName(p);
+    tr.innerHTML = `<td class="mono">${p.ref || '—'}</td><td>${p.name}</td><td class="mono">${p.qty}</td>
+      <td class="mono">${fmt(p.L)} × ${fmt(p.Wd)} × ${p.thick}</td><td>${mat}</td><td>${p.edge}</td><td class="fine">${p.note || ''}</td>`;
+    tb.appendChild(tr);
+  });
+  const totalQty = rows.reduce((s, p) => s + p.qty, 0);
+  [['部件种类', B.CUT.length + B.DRAWER_PARTS.length], ['总件数', totalQty], ['板材张数', B.NEST.reduce((s, g) => s + g.sheets.length, 0)], ['五金项', B.HARDWARE.length]].forEach(([k, v]) => {
+    const d = el('div', 'stat'); d.innerHTML = `<b>${v}</b><span>${k}</span>`; $('#cutStats').appendChild(d);
+  });
+
+  /* 开料 */
+  const nl = $('#nestingList');
+  B.NEST.forEach(g => {
+    const card = el('div', 'nest-card');
+    const waste = (g.waste * 100).toFixed(1);
+    let sheets = '';
+    g.sheets.forEach((sh, si) => {
+      let svg = `<svg viewBox="0 0 ${g.sheetW} ${g.sheetH}" class="sheet">`;
+      svg += `<rect width="${g.sheetW}" height="${g.sheetH}" fill="#f3eee2" stroke="#c9bfae" stroke-width="6"/>`;
+      sh.rows.forEach(row => row.items.forEach(it => {
+        svg += `<rect x="${it.x}" y="${it.y}" width="${it.l}" height="${it.w}" fill="${it.it.col === WW.COLOR.walnut ? '#9a7756' : '#d8d5cd'}" stroke="#8d8474" stroke-width="5"/>`;
+        svg += `<text x="${it.x + it.l / 2}" y="${it.y + it.w / 2 + 30}" font-size="${Math.min(70, it.w / 3)}" text-anchor="middle" fill="#494337">${it.it.ref || ''}</text>`;
+      }));
+      svg += '</svg>';
+      const shUsed = sh.rows.reduce((a, r) => a + r.items.reduce((b, x) => b + x.l * x.w, 0), 0);
+      const shUtil = Math.round(shUsed / (g.sheetW * g.sheetH) * 100);
+      sheets += `<figure class="sheet-fig" data-sheet="${si}">${svg}<figcaption>第 ${si + 1} 张 · 利用率 ${shUtil}%</figcaption></figure>`;
+    });
+    card.innerHTML = `<header><h3>${g.name}</h3><p>${g.sheets.length} 张 · 规格 ${g.sheetW}×${g.sheetH} · 损耗 ${waste}%</p></header>
+      <div class="sheet-grid">${sheets}</div><p class="fine">深色为胡桃色饰面件，浅色为月灰色件；编号对应拆单表。</p>`;
+    nl.appendChild(card);
+  });
+
+  /* 五金 */
+  const hw = $('#hwTable tbody');
+  B.HARDWARE.forEach(h => {
+    const tr = el('tr');
+    tr.innerHTML = `<td>${h.name}</td><td class="fine">${h.spec}</td><td class="mono">${h.qty}</td><td>${h.unit}</td><td class="mono">¥${h.price}</td><td class="mono">¥${fmt(h.qty * h.price)}</td>`;
+    hw.appendChild(tr);
+  });
+
+  /* 预算 */
+  const ct = $('#costTable tbody');
+  B.COST.forEach(c => {
+    const tr = el('tr');
+    tr.innerHTML = `<td>${c.group}</td><td class="mono">${c.qty}</td><td>${c.unit}</td><td class="mono">¥${c.price}</td><td class="mono">¥${fmt(c.qty * c.price)}</td>`;
+    ct.appendChild(tr);
+  });
+  const labor = 6800;
+  const tr = el('tr');
+  tr.innerHTML = `<td>加工 / 安装人工（参考）</td><td class="mono">1</td><td>项</td><td class="mono">—</td><td class="mono">¥${fmt(labor)}</td>`;
+  ct.appendChild(tr);
+  const grand = stats.materialTotal + stats.hardwareTotal + labor;
+  $('#totalCard').innerHTML = `<div><span>板材</span><b>¥${fmt(stats.materialTotal)}</b></div>
+    <div><span>五金</span><b>¥${fmt(stats.hardwareTotal)}</b></div>
+    <div><span>人工（参考）</span><b>¥${fmt(labor)}</b></div>
+    <div class="grand"><span>估算合计</span><b>¥${fmt(grand)}</b></div>
+    <p class="fine">价格为华东地区中端定制参考价，不含运输、电器与灯带；实际以供应商报价为准。</p>`;
+
+  /* 步骤 */
+  const steps = [
+    ['现场复尺', '核对总宽 7800、总高 2700、B 区底柜 500 深；标记插座、水管、踢脚位置，墙面垂直度 ≤3mm/2m。'],
+    ['放线与找平', '按 A/B/C/D/E 五段弹线，地脚调平；地面高差用可调地脚吸收，禁止用木楔垫高。'],
+    ['开料', '按拆单表先大后小开料，胡桃色件纹理方向一致；每件贴编号，避免同尺寸混料。'],
+    ['封边', '门板四边、柜体前边、层板前边封同色 0.5mm PVC；封边后修边倒角 0.5mm。'],
+    ['预钻', '侧板按 32mm 系统孔双列钻孔（距前后 37）；门板 Ø35 杯铰孔，杯位距边 22。'],
+    ['分段组装', 'A/C/E 立柜先组框，B/D 横向柜后组；背板最后固定，先试装不涂胶。'],
+    ['试装校方', '每段测两条对角线，差值 ≤2mm；检查层板孔位与门缝，合格后再锁固。'],
+    ['上墙固定', '柜体按 600mm 间距打膨胀螺栓，柜与柜之间用连接件锁紧；顶部与墙面贴紧后打胶。'],
+    ['台面安装', 'B 区 500 深、D 区 350 深台面就位；接缝处同色胶收口，前缘与门板平齐。'],
+    ['门板安装', '自下而上挂门，先调上下缝再调左右缝，统一留 2mm；通高门需两人配合。'],
+    ['抽屉调试', '装三节滑轨，推拉 10 次检查全拉出与阻尼；面板缝与门板对齐。'],
+    ['电视与收口', '按实际电视型号复核 1882×1058 占位与挂架孔距；收口打胶、清洁保护。']
+  ];
+  $('#steps').innerHTML = steps.map(([t, d], i) => `<li><span class="num">${String(i + 1).padStart(2, '0')}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join('');
+
+  /* 验收 */
+  const checks = [
+    '柜体对角线差值 ≤2mm（每段必测）', '立面垂直度 ≤2mm / 2m，顶面水平 ≤2mm',
+    '相邻门缝 2±0.5mm，上下缝一致', '门板平整无翘曲，关闭后无回弹',
+    '抽屉全拉出顺畅，无卡顿与异响', '层板四角受力均匀，无翘曲、无晃动',
+    '台面接缝 ≤0.5mm，同色胶收口', '上墙固定点每 600mm 一组，无松动',
+    '开放格背板无钉眼、无划伤', '电视位净空 ≥1950×1150，散热缝 ≥20mm'
+  ];
+  $('#checks').innerHTML = checks.map(c => `<label class="check"><input type="checkbox"><span>${c}</span></label>`).join('');
+
+  /* 假设 */
+  const assume = [
+    ['板材', '柜体 18mm 颗粒板/多层板，背板 9mm。若改用 5mm 背板，需调整背板槽深与开料尺寸。', '高'],
+    ['台面', '25mm 胡桃饰面或实木指接板；B 区台面 500 深，D 区 350 深。', '中'],
+    ['操作台高度', '按参数表推算完成面 1580mm，明显高于常规 850–900mm。若需常规高度，建议底柜 1000→450、中空 580→1130，总高不变。', '高'],
+    ['上翻柜内退', '参数表写“内退 8cm”，但深度标注 25cm；本模型按深 250 建模（相对 350 上柜内退 100）。', '高'],
+    ['B 区抽屉', '参数表仅注明“右侧抽屉区宽 80”，本模型按 800 宽、4 只竖排，单只约 800×250。', '中'],
+    ['B 区四门', '左侧 4 门按每门 400 均分，每 2 门对开。', '低'],
+    ['无拉手', '按斜边免拉手 + 按弹器设计；如需明装拉手，另计五金与开孔。', '中'],
+    ['85 吋电视', '按 16:9 约 1882×1058 占位，四周缝约 34 / 46mm；最终以电视型号与挂架尺寸复核。', '高'],
+    ['踢脚与灯带', '参数表未含踢脚线与灯带；如需踢脚，底柜需内退 60–80 或加装踢脚板。', '中'],
+    ['现场精度', '墙面垂直度 ≤3mm/2m、地面平整度 ≤2mm/2m；超差需现场调整或加收口条。', '中']
+  ];
+  $('#assume').innerHTML = assume.map(([k, v, lv]) => `<div class="assume-row"><span class="lv lv-${lv === '高' ? 'hi' : lv === '中' ? 'mid' : 'lo'}">${lv}</span><div><h3>${k}</h3><p>${v}</p></div></div>`).join('');
+
+  /* 构件索引 */
+  const legend = $('#legend');
+  WW.MODULES.forEach(m => {
+    const items = B.CUT.filter(p => p.mod === m.k);
+    const box = el('div', 'legend-group');
+    box.innerHTML = `<h4>${m.k} · ${m.name}<small>· ${m.w}×${m.h}×${m.d}</small></h4>`;
+    items.forEach(p => {
+      const b = el('button', 'legend-item');
+      b.innerHTML = `<span class="mono">${p.ref}</span><span>${p.name}</span><em>${fmt(p.L)}×${fmt(p.Wd)}×${p.thick}</em>`;
+      b.onclick = () => window.VIEWER3D && window.VIEWER3D.selectByRef(p.ref);
+      box.appendChild(b);
+    });
+    legend.appendChild(box);
+  });
+  $('#legendCount').textContent = B.CUT.length + ' 类';
+
+  /* CSV */
+  $('#csvBtn').onclick = () => {
+    const head = ['编号', '名称', '数量', '长(mm)', '宽(mm)', '厚(mm)', '材质/颜色', '封边', '备注'];
+    const body = rows.map(p => [p.ref, p.name, p.qty, Math.round(p.L), Math.round(p.Wd), p.thick,
+      matName(p), p.edge, p.note || '']);
+    const csv = '\ufeff' + [head, ...body].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = '一体柜拆单表.csv'; a.click();
+  };
+
+  /* 导航高亮 */
+  const links = [...document.querySelectorAll('#nav a')];
+  const obs = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('main section').forEach(s => obs.observe(s));
+})();

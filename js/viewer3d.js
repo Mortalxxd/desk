@@ -1,0 +1,215 @@
+/* Three.js 交互 3D：旋转/缩放/平移、拆解、尺寸标注、点选 */
+(function () {
+  const canvas = document.getElementById('viewer3d');
+  if (!canvas || !window.THREE) return;
+  const { PARTS, W, H } = WW;
+  const CX = -W / 2, CZ = -250;
+  const scene = new THREE.Scene();
+  // Three r128 不会自动把十六进制色从 sRGB 转线性，开启 sRGB 输出后需手动转换，否则整体发白
+  const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
+  scene.background = lin(0xf1ece2);
+  scene.fog = new THREE.Fog(lin(0xf1ece2), 16000, 34000);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  let camera = new THREE.PerspectiveCamera(40, 1, 20, 60000);
+  const target = new THREE.Vector3(0, 1350, 0);
+  let radius = 12000, theta = 0.34, phi = 1.4;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0c1, 1.15));
+  const key = new THREE.DirectionalLight(0xffffff, 1.35); key.position.set(4200, 6800, 7200); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-5200, 2400, 4200); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xfff2dd, 0.45); rim.position.set(0, 3200, -6000); scene.add(rim);
+
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26000, 14000), new THREE.MeshStandardMaterial({ color: lin(0xe2dacb), roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -2; scene.add(floor);
+  const grid = new THREE.GridHelper(20000, 40, 0xcfc6b6, 0xdfd7c8);
+  grid.position.y = 0; grid.material.opacity = 0.55; grid.material.transparent = true; scene.add(grid);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9000, 3200), new THREE.MeshStandardMaterial({ color: lin(0xf7f2e8), roughness: 1 }));
+  wall.position.set(0, 1600, -270); scene.add(wall);
+
+  const matCache = {}, mat = c => matCache[c] || (matCache[c] = new THREE.MeshStandardMaterial({ color: lin(c), roughness: 0.72, metalness: 0.04 }));
+  const geoCache = new Map();
+  function boxGeo(w, h, d) {
+    const k = w + '|' + h + '|' + d;
+    if (!geoCache.has(k)) geoCache.set(k, new THREE.BoxGeometry(w, h, d));
+    return geoCache.get(k);
+  }
+  const model = new THREE.Group(); scene.add(model);
+  const meshes = [];
+  PARTS.forEach(p => {
+    const m = new THREE.Mesh(boxGeo(p.w, p.h, p.d), mat(p.col));
+    m.position.set(p.x + p.w / 2 + CX, p.y + p.h / 2, p.z + p.d / 2 + CZ);
+    m.userData.p = p;
+    m.userData.base = m.position.clone();
+    model.add(m); meshes.push(m);
+  });
+
+  /* 尺寸标注 */
+  const dimAll = new THREE.Group(), dimOver = new THREE.Group();
+  scene.add(dimOver, dimAll);
+  function label(text, x, y, z, size = 320) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = 'rgba(255,253,247,0.92)'; g.fillRect(8, 22, 496, 84);
+    g.strokeStyle = '#8a5a33'; g.lineWidth = 4; g.strokeRect(8, 22, 496, 84);
+    g.fillStyle = '#2a241c'; g.font = '600 68px "DIN Alternate", "PingFang SC", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 66);
+    const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter; tex.encoding = THREE.sRGBEncoding;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.position.set(x, y, z); sp.scale.set(size * 4, size, 1);
+    sp.renderOrder = 999;
+    return sp;
+  }
+  const lineMat = new THREE.LineBasicMaterial({ color: lin(0x8a5a33) });
+  function dimLine(a, b, text, group) {
+    const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+    group.add(new THREE.Line(g, lineMat));
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    group.add(label(text, mid.x, mid.y, mid.z + 60, 260));
+  }
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  // 总体尺寸
+  dimLine(V(CX, -260, 420), V(-CX, -260, 420), '7800', dimOver);
+  dimLine(V(CX - 420, 0, 420), V(CX - 420, H, 420), '2700', dimOver);
+  dimLine(V(-CX + 420, 120, CZ), V(-CX + 420, 120, CZ + 500), '500', dimOver);
+  // 分段宽度
+  WW.MODULES.forEach(m => {
+    dimLine(V(m.x + CX, -620, 420), V(m.x + m.w + CX, -620, 420), String(m.w), dimAll);
+  });
+  // 高度链：B 左、D 右
+  [[500, [[0, 1000], [1000, 1580], [1580, 1880], [1880, 2700]]], [3800, [[0, 250], [250, 530], [530, 1680], [1680, 1880], [1880, 2700]]]].forEach(([x, levels]) => {
+    const bx = x + CX - 160;
+    levels.forEach(([a, b]) => dimLine(V(bx, a, 380), V(bx, b, 380), String(b - a), dimAll));
+  });
+  dimAll.visible = false;
+
+  /* 选择框 */
+  const dummy = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)); dummy.visible = false; scene.add(dummy);
+  const selBox = new THREE.BoxHelper(dummy, lin(0xc2703a));
+  selBox.visible = false; scene.add(selBox);
+  let selected = null;
+  const onSel = window.ON_PART_SELECT || function () {};
+  function selectMesh(m) {
+    selected = m;
+    if (!m) { selBox.visible = false; onSel(null); return; }
+    selBox.setFromObject(m); selBox.visible = true;
+    onSel(m.userData.p);
+  }
+
+  /* 控制 */
+  const pointers = new Map();
+  let lastPinch = 0, moved = 0, last = { x: 0, y: 0 };
+  const el = renderer.domElement;
+  el.style.touchAction = 'none';
+  function local(e) { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId); pointers.set(e.pointerId, local(e));
+    moved = 0; last = local(e); lastPinch = 0;
+  });
+  el.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    const p = local(e); pointers.set(e.pointerId, p);
+    if (pointers.size === 1) {
+      const dx = p.x - last.x, dy = p.y - last.y;
+      moved += Math.abs(dx) + Math.abs(dy);
+      theta -= dx * 0.006;
+      phi = Math.max(0.22, Math.min(1.52, phi - dy * 0.005));
+      last = p;
+    } else if (pointers.size >= 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinch) radius = Math.max(1600, Math.min(30000, radius * lastPinch / d));
+      lastPinch = d;
+      moved += 6;
+    }
+  });
+  function endPointer(e) {
+    if (pointers.size === 1 && moved < 8) pick(e);
+    pointers.delete(e.pointerId); lastPinch = 0;
+  }
+  el.addEventListener('pointerup', endPointer);
+  el.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); lastPinch = 0; });
+  el.addEventListener('wheel', e => { e.preventDefault(); radius = Math.max(1600, Math.min(30000, radius * Math.exp(e.deltaY * 0.0012))); }, { passive: false });
+  el.addEventListener('dblclick', () => { radius = Math.max(1800, radius * 0.55); });
+
+  function pan(dx, dy) {
+    const r = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+    const u = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    target.addScaledVector(r, -dx * radius * 0.0016);
+    target.addScaledVector(u, dy * radius * 0.0016);
+    target.y = Math.max(-800, Math.min(4200, target.y));
+    target.x = Math.max(-6000, Math.min(6000, target.x));
+  }
+  const ray = new THREE.Raycaster();
+  function pick(e) {
+    const p = local(e);
+    ray.setFromCamera(new THREE.Vector2(p.x / el.clientWidth * 2 - 1, -(p.y / el.clientHeight) * 2 + 1), camera);
+    const hit = ray.intersectObjects(meshes, false)[0];
+    selectMesh(hit ? hit.object : null);
+  }
+
+  function resize() {
+    const r = el.getBoundingClientRect();
+    const w = Math.max(1, r.width), h = Math.max(1, r.height);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (!fit.done) { fit.done = true; fitView(); }
+  }
+  const fit = { done: false };
+  function fitView() {
+    const v = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
+    const narrow = camera.aspect < 1;
+    radius = Math.max((W / 2 + 950) / Math.tan(hf / 2) * (narrow ? 1.15 : 1.08), H / 2 / Math.tan(v / 2) * 1.15, 7000);
+    target.set(0, 1350, 0); theta = narrow ? 0.16 : 0.32; phi = 1.36;
+  }
+  function updateCam() {
+    camera.position.set(
+      target.x + radius * Math.sin(phi) * Math.sin(theta),
+      target.y + radius * Math.cos(phi),
+      target.z + radius * Math.sin(phi) * Math.cos(theta)
+    );
+    camera.lookAt(target);
+  }
+  window.addEventListener('resize', resize);
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    updateCam();
+    if (selBox.visible && selected) selBox.setFromObject(selected);
+    renderer.render(scene, camera);
+  }
+  resize(); updateCam(); animate();
+
+  window.VIEWER3D = {
+    selectByRef(ref) {
+      const m = meshes.find(x => x.userData.p.ref === ref);
+      if (m) { selectMesh(m); this.focusOn(m.userData.p); }
+    },
+    focusOn(p) {
+      target.set(p.x + p.w / 2 + CX, p.y + p.h / 2, 0);
+      radius = Math.max(p.w, p.h) * 2.2 + 800;
+    },
+    setExplode(v) {
+      PARTS.forEach((p, i) => {
+        const m = meshes[i], ex = p.ex || [0, 0, 0];
+        m.position.set(m.userData.base.x + ex[0] * v * 900, m.userData.base.y + ex[1] * v * 900, m.userData.base.z + ex[2] * v * 900);
+      });
+      if (selected) selBox.setFromObject(selected);
+    },
+    setDims(mode) { dimOver.visible = mode !== 'off'; dimAll.visible = mode === 'all'; },
+    view(name) {
+      if (name === 'all') { fitView(); }
+      if (name === 'left') { target.set(-2400, 1450, 0); radius = 4200; theta = 0.22; phi = 1.42; }
+      if (name === 'mid') { target.set(220, 1350, 0); radius = 4800; theta = 0.18; phi = 1.4; }
+      if (name === 'tv') { target.set(1150, 1200, 0); radius = 3600; theta = 0.12; phi = 1.44; }
+      if (name === 'right') { target.set(3200, 1350, 0); radius = 3800; theta = -0.2; phi = 1.4; }
+      if (name === 'top') { theta = 0.0001; phi = 0.34; radius = 9500; target.set(0, 1200, 0); }
+      if (name === 'side') { theta = 1.35; phi = 1.5; radius = 6000; target.set(0, 1300, 0); }
+    },
+    reset() { this.setExplode(0); selectMesh(null); fitView(); }
+  };
+})();
