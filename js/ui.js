@@ -10,7 +10,7 @@
     { k: 'B', t: 'B 餐边柜', note: '图 3　B 段 2400×2700：上柜 820 / 上翻 300 / 中空 580 / 底柜 1000；底柜深 500，上翻柜深 280（顶柜 350 内退 70），中空不设台面；门板顶部铰链、向上翻开。', svg: () => WWDRAW.modView('B') },
     { k: 'C', t: 'C 通高高柜', note: '图 4　C 段 900×2700：两柜各 450，内部 6 格均分，层板 5 块。', svg: () => WWDRAW.modView('C') },
     { k: 'D', t: 'D 电视柜区', note: '图 5　D 段 2880×2700：顶柜 820 / 上翻 200 / 电视位 1150 / 中空 280 / 抽屉 250。', svg: () => WWDRAW.modView('D') },
-    { k: 'E', t: 'E 最右柜', note: '图 6　E 段 1120×2700：顶柜 820 双门，底柜 1880 双门，内部不设层板。', svg: () => WWDRAW.modView('E') },
+    { k: 'E', t: 'E 最右柜', note: '图 6　E 段 1120×2700：顶柜 820 双门；底柜 1880 左侧单门，右下取消柜门，预留小米自然风 Pro 立式空调设备位。', svg: () => WWDRAW.modView('E') },
     { k: 's1', t: '剖面 1-1', note: '图 7　通过 B 段的侧剖面：350 顶柜、280 上翻柜（内退 70）、500 深底柜；中空不设台面/层板，上翻门顶部铰链向上开启。', svg: () => WWDRAW.section('B') },
     { k: 's2', t: '剖面 2-2', note: '图 8　通过 D 段的侧剖面：电视位净深 350，抽屉段 250 高，台面 25mm。', svg: () => WWDRAW.section('D') },
     { k: 'top', t: '俯视图', note: '图 9　平面关系：B 区底柜 500 深，最突出；其余柜体 350 深。', svg: () => WWDRAW.top() },
@@ -127,7 +127,7 @@
       <dl>
         <div><dt>外廓尺寸</dt><dd class="mono">${nf(p.w)} × ${nf(p.h)} × ${nf(p.d)} mm</dd></div>
         <div><dt>所属模块</dt><dd>${p.mod} · ${mod ? mod.name : ''}</dd></div>
-        <div><dt>材质</dt><dd>${p.mat === '9' ? '9mm 背板' : p.mat === '25' ? '25mm 胡桃台面' : p.col === WW.COLOR.walnut ? (window.VIEWER3D && window.VIEWER3D.getTheme() === 'oak' ? '18mm 原木色饰面板' : '18mm 胡桃色饰面板') : '18mm 月灰色饰面板'}</dd></div>
+        <div><dt>材质</dt><dd>${p.kind === 'appliance' ? '设备占位（不计拆单）' : p.kind === 'tv' ? '电视占位（不计拆单）' : p.mat === '9' ? '9mm 背板' : p.mat === '25' ? '25mm 胡桃台面' : p.col === WW.COLOR.walnut ? (window.VIEWER3D && window.VIEWER3D.getTheme() === 'oak' ? '18mm 原木色饰面板' : '18mm 胡桃色饰面板') : '18mm 月灰色饰面板'}</dd></div>
         <div><dt>封边</dt><dd>${p.edge || '无'}</dd></div>
         ${p.note ? `<div><dt>备注</dt><dd>${p.note}</dd></div>` : ''}
       </dl>`;

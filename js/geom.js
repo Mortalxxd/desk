@@ -3,7 +3,8 @@
   const T = 18, BACK = 9, CT = 25, GAP = 2;
   const COLOR = {
     grey: '#b9bcb6', greyDark: '#a3a69f', walnut: '#5f3f2b', walnutLight: '#7a5439',
-    interior: '#e4e0d6', backGrey: '#d7d2c7', niche: '#4a3324', tv: '#1b1d21', steel: '#8e9399'
+    interior: '#e4e0d6', backGrey: '#d7d2c7', niche: '#4a3324', tv: '#1b1d21', steel: '#8e9399',
+    appliance: '#b4b7b3'
   };
   const PARTS = [];
   let seq = 0;
@@ -145,7 +146,13 @@
     // 左侧关柜（门），右侧开放格（2 层板）
     const sideBay = 465 - T;
     for (let i = 0; i < 2; i++) shelf('D-20', `电视区右侧开放格-层板${i + 1}`, 'D', x0 + W - 465, tvY + T + (i + 1) * ((tvH - 2 * T - 2 * T) / 3 + T), BACK, sideBay, cd - BACK - 4, COLOR.walnutLight, '右侧开放格，胡桃色');
+    for (let i = 0; i < 2; i++) shelf('D-31', `电视区左侧关柜-层板${i + 1}`, 'D', x0 + T, tvY + T + (i + 1) * ((tvH - 2 * T - 2 * T) / 3 + T), BACK, sideBay, cd - BACK - 4, COLOR.walnutLight, '左侧关柜加层板，与右侧对称');
     front('D-D10', '电视区-左侧柜门', 'D', x0, tvY, cd, 465, tvH, COLOR.walnut, '左侧胡桃色关闭柜门');
+    // 顶柜 820 高每格加一块层板，均分上下两层
+    for (let i = 0; i < 3; i++) {
+      const bx = x0 + T + i * (tb + T);
+      shelf('D-32', `电视柜顶柜-层板${i + 1}`, 'D', bx, 1898 + (784 - T) / 2, BACK, tb, cd - BACK - 4, COLOR.interior, '顶柜内加层板，均分上下两层');
+    }
     // 电视占位 85"
     part('D-TV', '电视占位 85吋', 'D', x0 + 465 + T + ((W - 2 * (465 + T)) - 1882) / 2, tvY + (tvH - 1058) / 2, 70, 1882, 1058, 45, 'tv', COLOR.tv, '无', '85吋 16:9 约 1882×1058，实际以型号复核', 'tv', [0, 0, 1.6]);
     // 中空 250-530
@@ -176,11 +183,13 @@
     // 底柜 0-1880
     side('E-07', '最右柜底柜-左侧板', 'E', x0, 0, 0, 1880, cd, COLOR.interior);
     side('E-08', '最右柜底柜-右侧板', 'E', x0 + W - T, 0, 0, 1880, cd, COLOR.interior);
-    horiz('E-09', '最右柜底柜-顶板', 'E', x0 + T, 1880 - T, 0, iw, cd);
-    horiz('E-10', '最右柜底柜-底板', 'E', x0 + T, 0, 0, iw, cd);
+    horiz('E-09', '最右柜底柜-顶板', 'E', x0 + T, 1880 - T, 0, 551, cd, '18', COLOR.interior, '前边', '仅左半，右侧空调位不设顶板，净高 1880');
+    horiz('E-10', '最右柜底柜-底板', 'E', x0 + T, 0, 0, 551, cd, '18', COLOR.interior, '前边', '仅左半，右侧空调位落地不设底板');
     back('E-11', '最右柜底柜-背板', 'E', x0 + T, T, 0, iw, 1844);
     side('E-12', '最右柜底柜-中竖隔板', 'E', x0 + W / 2 - T / 2, T, 0, 1844, cd, COLOR.interior);
-    for (let i = 0; i < 2; i++) front('E-D' + (i + 3), `最右柜底柜-门${i + 1}`, 'E', x0 + i * 560, 0, cd, 560, 1880, COLOR.grey, '内部不设层板');
+    // 右下柜门取消，改为开放设备位：小米自然风 Pro 立式空调，约一半深度凸出柜门
+    front('E-D3', '最右柜底柜-门1', 'E', x0, 0, cd, 560, 1880, COLOR.grey, '左侧门，右半为空调设备位');
+    part('E-AC', '小米自然风 Pro 立式空调', 'E', x0 + W / 2 + T / 2 + (533 - 340) / 2, 0, 147, 340, 1863, 405, 'appliance', COLOR.appliance, '无', '340×405×1863，前凸约 202mm；设备位净宽 533，顶部留 17mm', 'appliance', [0, 0, 1.2]);
   })();
 
   window.WW = {

@@ -31,6 +31,12 @@
       s += rect(p.x, S(p.y + p.h), p.w, 6, '#a07850');
     });
     P.filter(p => p.kind === 'tv' && (!modKeys || modKeys.includes(p.mod))).forEach(p => { s += rect(p.x, S(p.y + p.h), p.w, p.h, '#1f2226', 'rx="6"'); });
+    P.filter(p => p.kind === 'appliance' && (!modKeys || modKeys.includes(p.mod))).forEach(p => {
+      s += rect(p.x, S(p.y + p.h), p.w, p.h, '#b4b7b3', 'rx="10" class="appliance"');
+      s += rect(p.x + 24, S(p.y + p.h - 90), p.w - 48, 34, '#8f9490', 'rx="8"');
+      for (let y = p.y + 300; y < p.y + p.h - 260; y += 110) s += line(p.x + 24, S(y), p.x + p.w - 24, S(y), 'ap-grille');
+      s += rect(p.x + 30, S(p.y + p.h - 40), p.w - 60, 8, '#9aa0a0', 'rx="4"');
+    });
     P.filter(p => p.kind === 'shelf' && (!modKeys || modKeys.includes(p.mod))).forEach(p => { s += rect(p.x, S(p.y + p.h), p.w, p.h, fill(p), 'class="shelf"'); });
     P.filter(p => ['door', 'drawer', 'flap'].includes(p.kind) && (!modKeys || modKeys.includes(p.mod))).forEach(p => {
       s += rect(p.x, S(p.y + p.h), p.w, p.h, fill(p), 'class="front" rx="2"');

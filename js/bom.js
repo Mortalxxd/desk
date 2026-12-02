@@ -19,7 +19,7 @@
   function cutlist() {
     const map = new Map();
     WW.PARTS.forEach(p => {
-      if (p.kind === 'tv') return;
+      if (p.kind === 'tv' || p.kind === 'appliance') return;
       const k = groupKey(p), [L, Wd] = dims(p);
       if (!map.has(k)) map.set(k, { ref: p.ref, name: p.name, L, Wd, thick: +p.mat, mat: p.mat === '9' ? '背板' : p.mat === '25' ? '台面' : '柜体板', col: p.col, edge: p.edge, note: p.note || '', qty: 0, kind: p.kind, mod: p.mod });
       map.get(k).qty++;
