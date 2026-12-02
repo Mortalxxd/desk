@@ -13,15 +13,16 @@
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.NoToneMapping;
 
   let camera = new THREE.PerspectiveCamera(40, 1, 20, 60000);
   const target = new THREE.Vector3(0, 1350, 0);
   let radius = 12000, theta = 0.34, phi = 1.4;
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0c1, 1.15));
-  const key = new THREE.DirectionalLight(0xffffff, 1.35); key.position.set(4200, 6800, 7200); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-5200, 2400, 4200); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xfff2dd, 0.45); rim.position.set(0, 3200, -6000); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0c1, 0.62));
+  const key = new THREE.DirectionalLight(0xffffff, 0.74); key.position.set(4200, 6800, 7200); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.27); fill.position.set(-5200, 2400, 4200); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xfff2dd, 0.24); rim.position.set(0, 3200, -6000); scene.add(rim);
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(26000, 14000), new THREE.MeshStandardMaterial({ color: lin(0xe2dacb), roughness: 1 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -2; scene.add(floor);
@@ -39,12 +40,28 @@
   }
   const model = new THREE.Group(); scene.add(model);
   const meshes = [];
+  const flaps = [];
+  const edgeMat = new THREE.LineBasicMaterial({ color: lin('#3a3228'), transparent: true, opacity: 0.36 });
   PARTS.forEach(p => {
-    const m = new THREE.Mesh(boxGeo(p.w, p.h, p.d), mat(p.col));
-    m.position.set(p.x + p.w / 2 + CX, p.y + p.h / 2, p.z + p.d / 2 + CZ);
+    const geo = boxGeo(p.w, p.h, p.d);
+    const m = new THREE.Mesh(geo, mat(p.col));
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeMat));
     m.userData.p = p;
-    m.userData.base = m.position.clone();
-    model.add(m); meshes.push(m);
+    if (p.kind === 'flap') {
+      // 上翻门：以顶部门缝为轴，选中时向上翻开
+      const pivot = new THREE.Group();
+      pivot.position.set(p.x + p.w / 2 + CX, p.y + p.h, p.z + p.d + CZ);
+      pivot.userData.base = pivot.position.clone();
+      m.position.set(0, -p.h / 2, -p.d / 2);
+      pivot.add(m); model.add(pivot);
+      m.userData.pivot = pivot;
+      flaps.push({ pivot, mesh: m, ang: 0 });
+    } else {
+      m.position.set(p.x + p.w / 2 + CX, p.y + p.h / 2, p.z + p.d / 2 + CZ);
+      m.userData.base = m.position.clone();
+      model.add(m);
+    }
+    meshes.push(m);
   });
 
   /* 尺寸标注 */
@@ -179,6 +196,11 @@
   function animate() {
     requestAnimationFrame(animate);
     updateCam();
+    flaps.forEach(f => {
+      const want = selected === f.mesh ? -1.28 : 0;
+      f.ang += (want - f.ang) * 0.16;
+      f.pivot.rotation.x = f.ang;
+    });
     if (selBox.visible && selected) selBox.setFromObject(selected);
     renderer.render(scene, camera);
   }
@@ -196,7 +218,9 @@
     setExplode(v) {
       PARTS.forEach((p, i) => {
         const m = meshes[i], ex = p.ex || [0, 0, 0];
-        m.position.set(m.userData.base.x + ex[0] * v * 900, m.userData.base.y + ex[1] * v * 900, m.userData.base.z + ex[2] * v * 900);
+        const obj = m.userData.pivot || m;
+        const b = obj.userData.base;
+        obj.position.set(b.x + ex[0] * v * 900, b.y + ex[1] * v * 900, b.z + ex[2] * v * 900);
       });
       if (selected) selBox.setFromObject(selected);
     },

@@ -28,7 +28,8 @@
   function front(ref, name, mod, x, y, z, w, h, col, note, kind) {
     add({
       ref, name, mod, x: x + GAP / 2, y: y + GAP / 2, z, w: w - GAP, h: h - GAP, d: T, mat: '18',
-      col, edge: '四边', note: note || '', kind: kind || 'door', ex: [0, 0, 1.4]
+      col, edge: '四边', note: note || '', kind: kind || 'door',
+      ex: kind === 'flap' ? [0, 1.1, 0.7] : [0, 0, 1.4]
     });
   }
   function part(ref, name, mod, x, y, z, w, h, d, mat, col, edge, note, kind, ex) {
@@ -64,15 +65,15 @@
       shelf('B-07', `餐边柜上柜-层板${i + 1}`, 'B', bx, 1880 + (820 - T) / 2, BACK, bayW, cd1 - BACK - 4, COLOR.interior);
       for (let j = 0; j < 2; j++) front('B-D' + (i * 2 + j + 1), `餐边柜上柜-门${i * 2 + j + 1}`, 'B', bx + j * (bayW / 2), 1880, cd1, bayW / 2, 820, COLOR.grey, '3 组对开门，单门约 400');
     }
-    // 上翻柜 1580-1880，深 250
-    const D2 = 250, cd2 = D2 - T;
+    // 上翻柜 1580-1880，深 280（350 顶柜内退 70）
+    const D2 = 280, cd2 = D2 - T;
     side('B-08', '餐边柜上翻柜-左侧板', 'B', x0, 1580, 0, 300, cd2, COLOR.interior);
     side('B-09', '餐边柜上翻柜-右侧板', 'B', x1 - T, 1580, 0, 300, cd2, COLOR.interior);
     horiz('B-10', '餐边柜上翻柜-顶板', 'B', x0 + T, 1880 - T, 0, iw1, cd2);
     horiz('B-11', '餐边柜上翻柜-底板', 'B', x0 + T, 1580, 0, iw1, cd2);
     back('B-12', '餐边柜上翻柜-背板', 'B', x0 + T, 1598, 0, iw1, 264);
     [1, 2].forEach(i => side('B-13', `餐边柜上翻柜-竖隔板${i}`, 'B', x0 + T + i * bayW, 1598, 0, 264, cd2, COLOR.interior));
-    for (let i = 0; i < 3; i++) front('B-D' + (7 + i), `餐边柜上翻门${i + 1}`, 'B', x0 + i * 800, 1580, cd2, 800, 300, COLOR.walnut, '上翻门，胡桃色，柜体相对上柜内退', 'flap');
+    for (let i = 0; i < 3; i++) front('B-D' + (7 + i), `餐边柜上翻门${i + 1}`, 'B', x0 + i * 800, 1580, cd2, 800, 300, COLOR.walnut, '上翻门，胡桃色，顶部铰链向上开启，柜体相对 350 顶柜内退 70', 'flap');
     // 中空操作台 1000-1580
     part('B-14', '餐边柜-中空背板', 'B', x0 + T, 1000, 0, W - 2 * T, 555, BACK, '9', COLOR.walnut, '无', '胡桃色可见背板', 'back', [0, 0, -1]);
     part('B-15', '餐边柜-操作台面', 'B', x0, 1555, 0, W, CT, 500, '25', COLOR.walnut, '前边+两端', '胡桃色台面，前缘与底柜门平齐', 'counter', [0, 0.8, 0.4]);
