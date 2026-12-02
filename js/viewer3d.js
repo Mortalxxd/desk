@@ -32,6 +32,14 @@
   wall.position.set(0, 1600, -270); scene.add(wall);
 
   const matCache = {}, mat = c => matCache[c] || (matCache[c] = new THREE.MeshStandardMaterial({ color: lin(c), roughness: 0.72, metalness: 0.04 }));
+  /* 木色主题：深胡桃（默认）/ 原木色，只替换木饰面，灰色门板与内部浅色不变 */
+  const OAK = {
+    [WW.COLOR.walnut]: '#c9a87c',
+    [WW.COLOR.walnutLight]: '#ddc19a',
+    [WW.COLOR.niche]: '#8d6d4c'
+  };
+  let theme = 'walnut';
+  const themeCol = c => theme === 'oak' && OAK[c] ? OAK[c] : c;
   const geoCache = new Map();
   function boxGeo(w, h, d) {
     const k = w + '|' + h + '|' + d;
@@ -40,7 +48,8 @@
   }
   const model = new THREE.Group(); scene.add(model);
   const meshes = [];
-  const flaps = [];
+  const movers = [];
+  let explodeV = 0;
   let showFronts = true, showBacks = true;
   function applyLayers() {
     meshes.forEach(m => {
@@ -51,27 +60,62 @@
     if (selected && !selected.visible) selectMesh(null);
   }
   const edgeMat = new THREE.LineBasicMaterial({ color: lin('#3a3228'), transparent: true, opacity: 0.36 });
+
+  /* 门板铰链侧：同模块、同高同宽的门按 x 排序两两成对，左门左铰、右门右铰 */
+  const doorGroups = new Map();
+  PARTS.filter(p => p.kind === 'door').forEach(p => {
+    const k = `${p.mod}|${Math.round(p.y)}|${Math.round(p.h)}|${Math.round(p.w)}`;
+    if (!doorGroups.has(k)) doorGroups.set(k, []);
+    doorGroups.get(k).push(p);
+  });
+  const hingeLeft = new Set();
+  doorGroups.forEach(list => {
+    list.sort((a, b) => a.x - b.x);
+    if (list.length >= 2) {
+      for (let i = 0; i < list.length; i += 2) hingeLeft.add(list[i].ref);
+    } else {
+      const md = WW.MODULES.find(x => x.k === list[0].mod);
+      if (!md || list[0].x + list[0].w / 2 < md.x + md.w / 2) hingeLeft.add(list[0].ref);
+    }
+  });
+
   PARTS.forEach(p => {
     const geo = boxGeo(p.w, p.h, p.d);
-    const m = new THREE.Mesh(geo, mat(p.col));
+    const m = new THREE.Mesh(geo, mat(themeCol(p.col)));
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeMat));
     m.userData.p = p;
+    m.userData.baseColor = p.col;
     if (p.kind === 'flap') {
-      // 上翻门：以顶部门缝为轴，选中时向上翻开
+      // 上翻门：以顶部门缝为轴，点击向上翻开
       const pivot = new THREE.Group();
       pivot.position.set(p.x + p.w / 2 + CX, p.y + p.h, p.z + p.d + CZ);
       pivot.userData.base = pivot.position.clone();
       m.position.set(0, -p.h / 2, -p.d / 2);
       pivot.add(m); model.add(pivot);
       m.userData.pivot = pivot;
-      flaps.push({ pivot, mesh: m, ang: 0 });
+      movers.push({ mesh: m, pivot, type: 'flap', open: false, ang: 0, max: 1.28, sign: -1 });
+    } else if (p.kind === 'door') {
+      // 平开门：以门缝侧为竖轴，点击向外打开
+      const left = hingeLeft.has(p.ref);
+      const pivot = new THREE.Group();
+      pivot.position.set(p.x + (left ? 0 : p.w) + CX, p.y + p.h / 2, p.z + p.d / 2 + CZ);
+      pivot.userData.base = pivot.position.clone();
+      m.position.set(left ? p.w / 2 : -p.w / 2, 0, 0);
+      pivot.add(m); model.add(pivot);
+      m.userData.pivot = pivot;
+      movers.push({ mesh: m, pivot, type: 'door', open: false, ang: 0, max: 1.52, sign: left ? -1 : 1 });
     } else {
       m.position.set(p.x + p.w / 2 + CX, p.y + p.h / 2, p.z + p.d / 2 + CZ);
       m.userData.base = m.position.clone();
       model.add(m);
+      if (p.kind === 'drawer') movers.push({ mesh: m, type: 'drawer', open: false, ang: 0, max: 0 });
     }
     meshes.push(m);
   });
+  function toggleFront(m) {
+    const h = movers.find(x => x.mesh === m);
+    if (h) h.open = !h.open;
+  }
 
   /* 尺寸标注 */
   const dimAll = new THREE.Group(), dimOver = new THREE.Group();
@@ -175,6 +219,7 @@
     ray.setFromCamera(new THREE.Vector2(p.x / el.clientWidth * 2 - 1, -(p.y / el.clientHeight) * 2 + 1), camera);
     const hit = ray.intersectObjects(meshes.filter(m => m.visible), false)[0];
     selectMesh(hit ? hit.object : null);
+    if (hit) toggleFront(hit.object);
   }
 
   function resize() {
@@ -205,10 +250,15 @@
   function animate() {
     requestAnimationFrame(animate);
     updateCam();
-    flaps.forEach(f => {
-      const want = selected === f.mesh ? -1.28 : 0;
-      f.ang += (want - f.ang) * 0.16;
-      f.pivot.rotation.x = f.ang;
+    movers.forEach(h => {
+      const want = h.open ? 1 : 0;
+      h.ang += (want - h.ang) * 0.18;
+      if (h.type === 'flap') h.pivot.rotation.x = h.sign * h.ang * h.max;
+      else if (h.type === 'door') h.pivot.rotation.y = h.sign * h.ang * h.max;
+      else {
+        const ex = h.mesh.userData.p.ex || [0, 0, 0];
+        h.mesh.position.z = h.mesh.userData.base.z + ex[2] * explodeV * 900 + h.ang * 380;
+      }
     });
     if (selBox.visible && selected) selBox.setFromObject(selected);
     renderer.render(scene, camera);
@@ -225,6 +275,7 @@
       radius = Math.max(p.w, p.h) * 2.2 + 800;
     },
     setExplode(v) {
+      explodeV = v;
       PARTS.forEach((p, i) => {
         const m = meshes[i], ex = p.ex || [0, 0, 0];
         const obj = m.userData.pivot || m;
@@ -237,6 +288,11 @@
     setFronts(v) { showFronts = !!v; applyLayers(); },
     setBacks(v) { showBacks = !!v; applyLayers(); },
     getLayers() { return { fronts: showFronts, backs: showBacks }; },
+    setTheme(t) {
+      theme = t === 'oak' ? 'oak' : 'walnut';
+      meshes.forEach(m => { m.material = mat(themeCol(m.userData.baseColor)); });
+    },
+    getTheme() { return theme; },
     view(name) {
       if (name === 'all') { fitView(); }
       if (name === 'left') { target.set(-2400, 1450, 0); radius = 4200; theta = 0.22; phi = 1.42; }

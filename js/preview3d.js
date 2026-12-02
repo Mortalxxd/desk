@@ -33,13 +33,17 @@
   };
   const edgeMat = new THREE.LineBasicMaterial({ color: 0x14181c, transparent: true, opacity: 0.34 });
   const glassEdge = new THREE.LineBasicMaterial({ color: 0x8fc6d6, transparent: true, opacity: 0.35 });
+  const wood = [];
+  const OAK_WOOD = '#c9a87c';
+  let theme = 'walnut';
 
   function box(w, h, d, x, y, z, color, opt) {
     const geo = boxGeo(w, h, d);
-    const m = new THREE.Mesh(geo, mat(color, opt));
+    const m = new THREE.Mesh(geo, mat(theme === 'oak' && color === C.walnut ? OAK_WOOD : color, opt));
     m.position.set(x + w / 2, y + h / 2, z + d / 2);
     if (!opt || !opt.noEdge) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), opt && opt.glass ? glassEdge : edgeMat));
     group.add(m);
+    if (color === C.walnut) wood.push(m);
     return m;
   }
 
@@ -118,7 +122,17 @@
   /* 相机控制 */
   const target = new THREE.Vector3(0, 1330, D / 2);
   let radius = 5200, theta = 0.34, phi = 1.32;
-  let drag = false, px = 0, py = 0, idle = 0;
+  let drag = false, px = 0, py = 0, homed = false;
+
+  /* 整体视角：按当前画幅比例算出可完整容纳柜体的距离 */
+  function homeView() {
+    const v = camera.fov * Math.PI / 180;
+    const rV = (H / 2 + 170) / Math.tan(v / 2);
+    const rH = (W / 2 + 300) / Math.tan(Math.atan(Math.tan(v / 2) * camera.aspect));
+    radius = Math.max(rV, rH) * 1.1;
+    target.set(0, 1330, D / 2);
+    theta = 0.34; phi = 1.32;
+  }
 
   function updateCam() {
     const sp = Math.sin(phi), cp = Math.cos(phi);
@@ -136,35 +150,35 @@
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height;
     camera.updateProjectionMatrix();
+    if (!homed) { homed = true; homeView(); }
   }
   new ResizeObserver(resize).observe(cv);
   window.addEventListener('resize', resize);
 
   cv.addEventListener('pointerdown', e => {
-    drag = true; idle = 0; px = e.clientX; py = e.clientY;
+    drag = true; px = e.clientX; py = e.clientY;
     cv.setPointerCapture(e.pointerId);
   });
   cv.addEventListener('pointermove', e => {
     if (!drag) return;
     theta -= (e.clientX - px) * 0.006;
     phi = Math.max(0.62, Math.min(1.62, phi - (e.clientY - py) * 0.004));
-    px = e.clientX; py = e.clientY; idle = 0;
+    px = e.clientX; py = e.clientY;
   });
   const stop = () => { drag = false; };
   cv.addEventListener('pointerup', stop);
   cv.addEventListener('pointercancel', stop);
   cv.addEventListener('wheel', e => {
     e.preventDefault();
-    radius = Math.max(2600, Math.min(7600, radius + e.deltaY * 2.2));
-    idle = 0;
+    radius = Math.max(2600, Math.min(12000, radius + e.deltaY * 2.2));
   }, { passive: false });
+
+  const resetBtn = document.getElementById('previewReset');
+  if (resetBtn) resetBtn.onclick = () => homeView();
 
   const clock = new THREE.Clock();
   function animate() {
     requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), 0.05);
-    idle += dt;
-    if (!drag && idle > 2.4) theta += dt * 0.16;
     const t = clock.elapsedTime;
     fishes.forEach(f => {
       f.m.position.x = -tw / 2 + tw * 0.5 + Math.sin(t * f.sp + f.ph) * f.amp;
@@ -175,4 +189,12 @@
     renderer.render(scene, camera);
   }
   resize(); updateCam(); animate();
+
+  window.PREVIEW3D = {
+    resetView: homeView,
+    setTheme(t) {
+      theme = t === 'oak' ? 'oak' : 'walnut';
+      wood.forEach(m => { m.material = mat(theme === 'oak' ? OAK_WOOD : C.walnut); });
+    }
+  };
 })();

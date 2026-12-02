@@ -54,7 +54,7 @@
       <div>
         <p class="kicker">01 / INTERACTIVE MODEL</p>
         <h2>3D 整体模型</h2>
-        <p class="sub">单指旋转 · 双指缩放 · 点选构件查看尺寸 · 滑杆拆解 · 切换尺寸标注</p>
+        <p class="sub">单指旋转 · 双指缩放 · 点选构件查看尺寸 · 点击柜门开合 · 滑杆拆解 · 切换尺寸标注</p>
       </div>
     </header>
     <div class="viewer-shell">
@@ -71,6 +71,9 @@
         <div class="chip-row" id="layers3d">
           <button class="chip" data-layer="fronts" aria-pressed="false">隐藏柜门</button>
           <button class="chip" data-layer="backs" aria-pressed="false">隐藏背板</button>
+          <span class="chip-sep" aria-hidden="true"></span>
+          <button class="chip on" data-theme="walnut" aria-pressed="true">深胡桃</button>
+          <button class="chip" data-theme="oak" aria-pressed="false">原木色</button>
         </div>
       </div>
       <canvas id="viewer3d"></canvas>
@@ -85,7 +88,7 @@
           <button data-dim="off">隐藏</button>
         </div>
       </div>
-      <div class="viewer-hint">点选任意门板 / 层板 / 台面，查看构件编号与下料尺寸</div>
+      <div class="viewer-hint">点选构件查看尺寸；点击柜门 / 上翻门 / 抽屉可开合</div>
       <div class="part-card" id="partCard" hidden></div>
     </div>
     <div class="legend-bar">
@@ -113,6 +116,7 @@
         <div class="preview-stage">
           <canvas id="viewerC"></canvas>
           <span class="preview-badge">方案 A</span>
+          <button class="preview-reset" id="previewReset" type="button">整体视角</button>
           <span class="preview-hint">拖动旋转 · 滚轮缩放</span>
         </div>
         <div class="preview-body">

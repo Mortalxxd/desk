@@ -343,17 +343,24 @@ section[id] { scroll-margin-top: calc(var(--topbar-h) + 8px); }
   left: 10px;
   right: 10px;
   z-index: 3;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-
-.viewer-tools::-webkit-scrollbar { display: none; }
 
 .chip-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  width: max-content;
   padding-right: 8px;
+}
+
+.chip-row + .chip-row { margin-top: 6px; }
+
+.chip-sep {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: rgba(42, 36, 28, .2);
 }
 
 .chip {
@@ -1168,6 +1175,28 @@ svg.cad .flap-open { fill: none; stroke: #8a5a33; stroke-width: 4; stroke-dashar
   bottom: 10px;
   color: rgba(255, 255, 255, .42);
   font-size: 11px;
+}
+
+.preview-reset {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 999px;
+  background: rgba(10, 13, 15, .55);
+  color: #f0e7d8;
+  font-size: 11px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background .16s, border-color .16s;
+}
+
+.preview-reset:hover {
+  border-color: rgba(255, 255, 255, .5);
+  background: rgba(10, 13, 15, .78);
 }
 
 .preview-body { padding: 18px 20px 20px; }
