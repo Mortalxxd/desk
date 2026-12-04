@@ -110,9 +110,10 @@
   const colorKey = (cls, col) => cls === '抽屉盒' || cls === '抽屉底板' ? 'none' : ((col === WW.COLOR.walnut || col === WW.COLOR.walnutLight) ? 'walnut' : 'light');
   const priceOf = (cls, col, sw) => (SHEET_PRICE[cls + '|' + colorKey(cls, col)] || { 3050: 200, 2440: 160 })[sw];
 
-  /* 货架式排版，锯缝 4mm */
-  function nest(items, sheetW, sheetH, kerf) {
-    const sheets = [];
+  /* 货架式排版，锯缝 4mm；可向已有板件继续填件，用于跨板规利用余料 */
+  function nest(items, sheetW, sheetH, kerf, initial, allowNew = true) {
+    const sheets = initial || [];
+    const leftover = [];
     const sorted = [];
     items.forEach(it => { for (let i = 0; i < it.qty; i++) sorted.push(it); });
     sorted.sort((a, b) => Math.max(b.L, b.Wd) - Math.max(a.L, a.Wd) || b.L * b.Wd - a.L * a.Wd);
@@ -139,13 +140,51 @@
         }
       }
       if (!placed) {
+        if (!allowNew) { leftover.push({ ...it, qty: 1 }); return; }
         const [l, w] = orients.find(([a, b]) => a <= sheetW && b <= sheetH) || orients[0];
         sheets.push({ w: sheetW, h: sheetH, rows: [{ y: 0, h: w, x: l + kerf, items: [{ it, x: 0, y: 0, l, w }] }] });
       }
     });
     const used = sheets.reduce((s, sh) => s + sh.rows.reduce((a, r) => a + r.items.reduce((b, x) => b + x.l * x.w, 0), 0), 0);
     const total = sheets.length * sheetW * sheetH;
-    return { sheets, used, total, waste: total ? 1 - used / total : 0 };
+    return { sheets, leftover, used, total, waste: total ? 1 - used / total : 0 };
+  }
+
+  /* 同一材质组内比较三种排法，取总价最低：
+     A 长件用 3050，短件先塞 3050 余料，再开 2440（跨板规余料复用）
+     B 整组用 3050（适合小件多、3050 余料能吸收的组）
+     C 整组用 2440（无超长件时） */
+  function planGroup(items, cls, col) {
+    const p3050 = priceOf(cls, col, 3050), p2440 = priceOf(cls, col, 2440);
+    const long = items.filter(it => Math.max(it.L, it.Wd) > 2436);
+    const short = items.filter(it => Math.max(it.L, it.Wd) <= 2436);
+    const cands = [];
+    const sh = 1220, kerf = 4;
+    if (long.length) {
+      const r3050 = nest(long, 3050, sh, kerf);
+      if (short.length) {
+        const fill = nest(short, 3050, sh, kerf, r3050.sheets, false);
+        if (fill.leftover.length) {
+          const r2440 = nest(fill.leftover, 2440, sh, kerf);
+          const cost = r3050.sheets.length * p3050 + r2440.sheets.length * p2440;
+          cands.push({ cost, bins: [{ sw: 3050, r: r3050 }, { sw: 2440, r: r2440 }] });
+        } else {
+          cands.push({ cost: r3050.sheets.length * p3050, bins: [{ sw: 3050, r: r3050 }] });
+        }
+      } else {
+        cands.push({ cost: r3050.sheets.length * p3050, bins: [{ sw: 3050, r: r3050 }] });
+      }
+    }
+    if (p3050 > 0) {
+      const all = nest(items, 3050, sh, kerf);
+      cands.push({ cost: all.sheets.length * p3050, bins: [{ sw: 3050, r: all }] });
+    }
+    if (!long.length) {
+      const all = nest(items, 2440, sh, kerf);
+      cands.push({ cost: all.sheets.length * p2440, bins: [{ sw: 2440, r: all }] });
+    }
+    cands.sort((a, b) => a.cost - b.cost || a.bins.reduce((s, x) => s + x.r.sheets.length, 0) - b.bins.reduce((s, x) => s + x.r.sheets.length, 0));
+    return cands[0];
   }
 
   const groups = {};
@@ -156,19 +195,13 @@
   const NEST = [];
   Object.keys(groups).forEach(k => {
     const g = groups[k];
-    const bins = { 3050: [], 2440: [] };
-    g.items.forEach(it => {
-      const longest = Math.max(it.L, it.Wd);
-      bins[longest > 2440 - 4 ? 3050 : 2440].push(it);
-    });
     const tone = (g.matClass === '抽屉盒' || g.matClass === '抽屉底板') ? '' : (colorKey(g.matClass, g.col) === 'walnut' ? '胡桃色 · ' : '米白色 · ');
-    [3050, 2440].forEach(sw => {
-      if (!bins[sw].length) return;
-      const sh = 1220, r = nest(bins[sw], sw, sh, 4);
+    const plan = planGroup(g.items, g.matClass, g.col);
+    plan.bins.forEach(b => {
       NEST.push({
-        key: k + '|' + sw, matClass: g.matClass, thick: g.thick, col: g.col,
-        sheetW: sw, sheetH: sh, sheetPrice: priceOf(g.matClass, g.col, sw), ...r,
-        name: g.matClass + ' · ' + tone + sw + '×1220'
+        key: k + '|' + b.sw, matClass: g.matClass, thick: g.thick, col: g.col,
+        sheetW: b.sw, sheetH: 1220, sheetPrice: priceOf(g.matClass, g.col, b.sw), ...b.r,
+        name: g.matClass + ' · ' + tone + b.sw + '×1220'
       });
     });
   });

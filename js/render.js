@@ -57,7 +57,7 @@
       sheets += `<figure class="sheet-fig" data-sheet="${si}">${svg}<figcaption>第 ${si + 1} 张 · 利用率 ${shUtil}%</figcaption></figure>`;
     });
     card.innerHTML = `<header><h3>${g.name}</h3><p>${g.sheets.length} 张 · ${g.sheetW}×${g.sheetH} · 单张 ¥${g.sheetPrice} · 小计 ¥${fmt(g.sheets.length * g.sheetPrice)} · 损耗 ${waste}%</p></header>
-      <div class="sheet-grid">${sheets}</div><p class="fine">长度 ≤2436mm 的板件优先排入 2440×1220 标准板；超长板件才用 3050 大板。深色为胡桃色件，浅色为米白色件；编号对应拆单表。</p>`;
+      <div class="sheet-grid">${sheets}</div><p class="fine">同一材质会同时比较「2440 标准板」「3050 大板」和「3050 余料补小件」三种排法，取总价最低者，不再按单件长度一刀切。深色为胡桃色件，浅色为米白色件；编号对应拆单表。</p>`;
     nl.appendChild(card);
   });
 
