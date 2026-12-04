@@ -172,7 +172,7 @@
       <div>
         <p class="kicker">04 / CUT LIST</p>
         <h2>拆单表</h2>
-        <p class="sub">按柜体板、柜门板、9mm 插槽背板、25mm 台面、抽屉盒分类。尺寸均为成品尺寸；柜体深度 355、B 区底柜 500，均为含柜门总深。拆单表已包含 B 区 3 只大抽屉与 D 区 6 只抽屉的内部盒体板件。</p>
+        <p class="sub">按柜体板、柜门板、9mm 中纤板插槽背板、25mm 台面、抽屉盒分类。尺寸均为成品尺寸；柜体深度 355、B 区底柜 500，均为含柜门总深。拆单表已包含 B 区 3 只大抽屉与 D 区 6 只抽屉的内部盒体板件。</p>
       </div>
       <button class="btn ghost small" id="csvBtn">导出 CSV</button>
     </header>
@@ -183,7 +183,7 @@
         <tbody></tbody>
       </table>
     </div>
-    <p class="fine">抽屉盒明细：B 区右下 3 只大抽屉，盒体 750×430×300，配 450mm 滑轨；D 区下部 6 只抽屉，盒体 434×280×160，配 300mm 滑轨。盒体为 15mm 桦木多层板（侧板 ×2、前后板 ×2），底板为 5mm 中纤板，四周入槽 8mm。门板为 18mm PET 门板，柜体为 18mm 双饰面颗粒板，背板为 9mm 插槽背板。</p>
+    <p class="fine">抽屉盒明细：B 区右下 3 只大抽屉，盒体 750×430×300，配 450mm 滑轨；D 区下部 6 只抽屉，盒体 434×280×160，配 300mm 滑轨。盒体为 15mm 桦木多层板（侧板 ×2、前后板 ×2），底板为 5mm 中纤板，四周入槽 8mm。门板为 18mm PET 门板（颗粒板基材），柜体为 18mm E0 双饰面颗粒板，背板为 9mm 中纤板插槽背板。</p>
   </div>
 </section>
 
@@ -271,9 +271,17 @@
       <div>
         <p class="kicker">09 / BUDGET</p>
         <h2>材料与预算估算</h2>
-        <p class="sub">板材按材质与板规分列，张数含损耗；代加工拆分裁切、封边、开槽、打孔与抽屉盒组装。价格为华东地区中端定制参考价。</p>
+        <p class="sub">先按部位说明板材（颗粒板 / 多层板 / 中纤板），再按板材张数计价；加工费只计下料与封边两项，安装费按投影面积 60 元/㎡。价格为华东地区中端定制参考价。</p>
       </div>
     </header>
+    <h3 class="tbl-title">板材说明（行业标准 vs 本方案）</h3>
+    <div class="table-wrap">
+      <table class="tbl" id="matGuide">
+        <thead><tr><th>部位</th><th>行业常用</th><th>本方案采用</th><th>说明</th><th>参考单价</th><th>升级选项</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="fine">颗粒板（刨花板）是定制柜体主流，平整、握钉力稳定、价格低；多层板（胶合板）防潮与抗弯更好但单价高约 20%–30%；中纤板（密度板）表面平整、易开槽，常用于 9mm 插槽背板与门板基材。按行业标准：柜体用 18mm 颗粒板、柜门用 18mm PET 门板、背板用 9mm 中纤板插槽板即可满足家用；预算充足或潮湿环境可整体升级多层板。</p>
     <h3 class="tbl-title">板材费用</h3>
     <div class="table-wrap">
       <table class="tbl" id="costTable">
@@ -281,7 +289,7 @@
         <tbody></tbody>
       </table>
     </div>
-    <h3 class="tbl-title">代加工费用</h3>
+    <h3 class="tbl-title">板材加工费（下料 + 封边）</h3>
     <div class="table-wrap">
       <table class="tbl" id="processTable">
         <thead><tr><th>工序</th><th>计价说明</th><th>数量</th><th>单位</th><th>单价</th><th>小计</th></tr></thead>

@@ -26,13 +26,42 @@
   function matLabel(p) {
     const cls = p.matClass || matClassOf(p);
     const w = isWalnut(p);
-    if (cls === '背板') return w ? '9mm 胡桃色插槽背板' : '9mm 米白插槽背板';
+    if (cls === '背板') return w ? '9mm 胡桃色中纤板插槽背板' : '9mm 米白中纤板插槽背板';
     if (cls === '台面') return '25mm 胡桃实木多层台面';
-    if (cls === '柜门') return w ? '18mm 胡桃色 PET 门板' : '18mm 米白 PET 门板';
+    if (cls === '柜门') return w ? '18mm 胡桃色 PET 门板（颗粒板基材）' : '18mm 米白 PET 门板（颗粒板基材）';
     if (cls === '抽屉盒') return '15mm 桦木多层板（抽屉盒）';
     if (cls === '抽屉底板') return '5mm 中纤板（抽屉底板）';
-    return w ? '18mm 胡桃色双饰面柜体板' : '18mm 米白双饰面柜体板';
+    return w ? '18mm 胡桃色双饰面颗粒板（柜体）' : '18mm 米白双饰面颗粒板（柜体）';
   }
+
+  /* 行业常用板材与本方案选型（用于预算页板材说明） */
+  const MATERIALS = [
+    {
+      part: '柜体', std: '18mm 双饰面颗粒板（刨花板）', use: '18mm E0 级双饰面颗粒板',
+      why: '定制柜行业主流，握钉力与平整度够用，性价比最高；潮湿环境可升级 18mm 多层板。',
+      price: '米白 ¥158/张 · 胡桃 ¥245/张（2440×1220）', up: '换 18mm 多层板约 +25%'
+    },
+    {
+      part: '柜门', std: '18mm PET / 饰面门板', use: '18mm PET 门板，颗粒板基材',
+      why: 'PET 膜耐刮、耐污、不易黄变，是当前平板门主流；基材用 E0 颗粒板，预算充足可换多层板基材。',
+      price: '米白 ¥185/张 · 胡桃 ¥275/张（2440×1220）', up: '多层板基材约 +15%'
+    },
+    {
+      part: '背板', std: '9mm 中纤板 / 多层板插槽背板', use: '9mm E0 中纤板双饰面插槽背板',
+      why: '行业标准做法，四周入槽 8mm，不钉不贴；中纤板平整、易开槽，9mm 厚不易变形。',
+      price: '米白 ¥78/张 · 胡桃 ¥90/张（2440×1220）', up: '换 9mm 多层板约 +20%'
+    },
+    {
+      part: '台面', std: '25mm 实木多层板 / 岩板 / 石英石', use: '25mm 胡桃实木多层台面',
+      why: '与柜门同色木纹，边缘可做同色封边；长度超过 2440 需用 3050 大板。',
+      price: '¥460/张（3050×1220）', up: '换岩板/石英石另计'
+    },
+    {
+      part: '抽屉盒', std: '15mm 多层板 + 5mm 底板', use: '15mm 桦木多层板 + 5mm 中纤底板',
+      why: '多层板纵横交错、抗弯好，适合抽屉盒；底板入槽 8mm，承重优于薄密度板。',
+      price: '盒体 ¥135/张 · 底板 ¥65/张（2440×1220）', up: '换 18mm 盒体约 +10%'
+    }
+  ];
 
   function cutlist() {
     const map = new Map();
@@ -181,38 +210,40 @@
   const drawerSlot = DRAWER_PARTS.filter(p => p.matClass === '抽屉底板').reduce((s, p) => s + 2 * (p.L + p.Wd) * p.qty / 1000, 0);
 
   /* 材料费用：按材质 + 板规汇总张数 */
+  const MAT_NAME = { '柜体': '18mm 双饰面颗粒板', '柜门': '18mm PET 门板', '背板': '9mm 中纤板插槽背板', '台面': '25mm 胡桃多层板', '抽屉盒': '15mm 桦木多层板', '抽屉底板': '5mm 中纤板' };
   const costMap = {};
   NEST.forEach(n => {
     const k = n.matClass + '|' + colorKey(n.matClass, n.col) + '|' + n.sheetW;
-    if (!costMap[k]) costMap[k] = { group: n.matClass + (colorKey(n.matClass, n.col) === 'walnut' ? '（胡桃色）' : n.matClass === '柜体' || n.matClass === '柜门' || n.matClass === '背板' ? '（米白色）' : ''), spec: n.sheetW + '×1220', qty: 0, unit: '张', price: n.sheetPrice };
+    const tone = colorKey(n.matClass, n.col) === 'walnut' ? '· 胡桃' : ['抽屉盒', '抽屉底板'].includes(n.matClass) ? '' : '· 米白';
+    if (!costMap[k]) costMap[k] = { group: n.matClass + '　' + MAT_NAME[n.matClass] + tone, spec: n.sheetW + '×1220', qty: 0, unit: '张', price: n.sheetPrice };
     costMap[k].qty += n.sheets.length;
   });
   const COST = Object.values(costMap).filter(c => c.qty > 0);
   const materialTotal = COST.reduce((s, c) => s + c.qty * c.price, 0);
 
-  /* 代加工（参考价，华东地区中小定制厂） */
-  const sheetsLong = NEST.filter(n => n.sheetW === 3050).reduce((s, n) => s + n.sheets.length, 0);
-  const sheetsStd = NEST.filter(n => n.sheetW === 2440).reduce((s, n) => s + n.sheets.length, 0);
+  /* 板材加工费：行业通价，不区分板规，只按下料张数与封边张数计
+     背板开槽、杯铰孔、系统孔、连接件孔按惯例含在两项综合价内 */
+  const totalSheets = NEST.reduce((s, n) => s + n.sheets.length, 0);
   const PROCESS = [
-    { name: '开料 / 裁切（3050 大板）', spec: '电子锯或推台锯，含锯缝损耗', qty: sheetsLong, unit: '张', price: 40 },
-    { name: '开料 / 裁切（2440 标准板）', spec: '小板优先，降低单张成本', qty: sheetsStd, unit: '张', price: 32 },
-    { name: '封边（柜体 / 背板）', spec: '0.5mm 同色 PVC，含封边条与加工', qty: Math.round(edgeBody), unit: 'm', price: 1.8 },
-    { name: '封边（门板四边）', spec: '1mm 同色 PVC，四边全封', qty: Math.round(edgeDoor), unit: 'm', price: 2.5 },
-    { name: '背板开槽', spec: '9mm 插槽，槽宽 10mm × 槽深 8mm，四周贯通', qty: Math.round(backSlot), unit: 'm', price: 3.0 },
-    { name: '抽屉底板开槽', spec: '5mm 底板入槽 8mm，四周', qty: Math.round(drawerSlot), unit: 'm', price: 2.0 },
-    { name: '杯铰孔 Ø35', spec: '杯位距边 22，深 12.5', qty: hinges, unit: '孔', price: 3.0 },
-    { name: '系统孔 / 层板孔 Ø5', spec: '32mm 排孔，双列', qty: shelfCount * 4 + doors * 4, unit: '孔', price: 0.3 },
-    { name: '连接件孔（三合一）', spec: '柜体拼装点位', qty: 180, unit: '孔', price: 0.8 },
-    { name: '抽屉盒加工 / 组装', spec: '15mm 盒体 + 5mm 底板，含开槽与封边', qty: drawers, unit: '只', price: 28 }
+    { name: '下料 / 开料', spec: '不分 3050 / 2440 板规，按板材张数计；含开槽、打孔', qty: totalSheets, unit: '张', price: 30 },
+    { name: '封边', spec: '按板材张数计；柜体 0.5mm、门板 1mm 同色 PVC', qty: totalSheets, unit: '张', price: 40 }
   ];
   const processTotal = PROCESS.reduce((s, p) => s + p.qty * p.price, 0);
 
+  /* 安装费：按投影面积 60 元/㎡ */
+  const area = 21.06;
+  const installRate = 60;
+  const installTotal = area * installRate;
+
   window.WWBOM = {
-    CUT, DRAWERS, DRAWER_PARTS, ALL, NEST, HARDWARE, COST, PROCESS,
+    CUT, DRAWERS, DRAWER_PARTS, ALL, NEST, HARDWARE, COST, PROCESS, MATERIALS,
     stats: {
       doors, flaps, drawers, hinges, flapHinges, shelves: shelfCount, adjustable,
-      edgeMeters, backSlot, drawerSlot, sheetsLong, sheetsStd,
-      materialTotal, hardwareTotal, processTotal, total: materialTotal + hardwareTotal + processTotal
+      edgeMeters, backSlot, drawerSlot, totalSheets, area, installRate, installTotal,
+      sheetsLong: NEST.filter(n => n.sheetW === 3050).reduce((s, n) => s + n.sheets.length, 0),
+      sheetsStd: NEST.filter(n => n.sheetW === 2440).reduce((s, n) => s + n.sheets.length, 0),
+      materialTotal, hardwareTotal, processTotal,
+      total: materialTotal + hardwareTotal + processTotal + installTotal
     }
   };
 })();

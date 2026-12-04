@@ -168,7 +168,7 @@
       <dl>
         <div><dt>外廓尺寸</dt><dd class="mono">${nf(p.w)} × ${nf(p.h)} × ${nf(p.d)} mm</dd></div>
         <div><dt>所属模块</dt><dd>${p.mod} · ${mod ? mod.name : ''}</dd></div>
-        <div><dt>材质</dt><dd>${p.kind === 'appliance' ? '设备占位（不计拆单）' : p.kind === 'tv' ? '电视占位（不计拆单）' : p.mat === '9' ? '9mm 插槽背板' : p.mat === '25' ? '25mm 胡桃台面' : ['door', 'drawer', 'flap'].includes(p.kind) ? '18mm PET 门板' : p.col === WW.COLOR.walnut ? (window.VIEWER3D && window.VIEWER3D.getTheme() === 'oak' ? '18mm 原木色双饰面板' : '18mm 胡桃色双饰面板') : '18mm 米白色双饰面板'}</dd></div>
+        <div><dt>材质</dt><dd>${p.kind === 'appliance' ? '设备占位（不计拆单）' : p.kind === 'tv' ? '电视占位（不计拆单）' : p.mat === '9' ? '9mm 中纤板插槽背板' : p.mat === '25' ? '25mm 胡桃台面' : ['door', 'drawer', 'flap'].includes(p.kind) ? '18mm PET 门板（颗粒板基材）' : p.col === WW.COLOR.walnut ? (window.VIEWER3D && window.VIEWER3D.getTheme() === 'oak' ? '18mm 原木色双饰面颗粒板' : '18mm 胡桃色双饰面颗粒板') : '18mm 米白双饰面颗粒板'}</dd></div>
         <div><dt>封边</dt><dd>${p.edge || '无'}</dd></div>
         ${p.note ? `<div><dt>备注</dt><dd>${p.note}</dd></div>` : ''}
       </dl>`;

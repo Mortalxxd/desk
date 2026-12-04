@@ -3,7 +3,7 @@
   const B = window.WWBOM, stats = B.stats, fmt = n => new Intl.NumberFormat('zh-CN').format(Math.round(n));
   const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
   const colorName = p => p.col === WW.COLOR.walnut ? '胡桃色' : p.col === WW.COLOR.walnutLight ? '胡桃浅' : '米白色';
-  const matName = p => p.matName || (p.thick === 9 ? '9mm 插槽背板' : p.thick === 25 ? '25mm 胡桃台面' : p.thick === 15 ? '15mm 多层板' : p.thick === 5 ? '5mm 抽屉底板' : (p.col === WW.COLOR.walnut ? '18mm 胡桃色柜体板' : '18mm 米白柜体板'));
+  const matName = p => p.matName || (p.thick === 9 ? '9mm 中纤板插槽背板' : p.thick === 25 ? '25mm 胡桃多层台面' : p.thick === 15 ? '15mm 多层板' : p.thick === 5 ? '5mm 中纤板（底板）' : (p.col === WW.COLOR.walnut ? '18mm 胡桃色双饰面颗粒板' : '18mm 米白双饰面颗粒板'));
 
   /* 规格 */
   const specs = [
@@ -12,6 +12,14 @@
   ];
   specs.forEach(([k, v, u]) => {
     const d = el('div'); d.innerHTML = `<dt>${k}</dt><dd>${v}<small>${u}</small></dd>`; $('#specs').appendChild(d);
+  });
+
+  /* 板材选型说明 */
+  const mg = $('#matGuide tbody');
+  if (mg) B.MATERIALS.forEach(m => {
+    const tr = el('tr');
+    tr.innerHTML = `<td><b>${m.part}</b></td><td class="fine">${m.std}</td><td>${m.use}</td><td class="fine">${m.why}</td><td class="mono">${m.price}</td><td class="fine">${m.up}</td>`;
+    mg.appendChild(tr);
   });
 
   /* 拆单表 */
@@ -26,7 +34,7 @@
     tb.appendChild(tr);
   });
   const totalQty = rows.reduce((s, p) => s + p.qty, 0);
-  [['部件种类', B.CUT.length + B.DRAWER_PARTS.length], ['总件数', totalQty], ['板材张数', B.NEST.reduce((s, g) => s + g.sheets.length, 0)], ['板材费', '¥' + fmt(stats.materialTotal)], ['代加工费', '¥' + fmt(stats.processTotal)]].forEach(([k, v]) => {
+  [['部件种类', B.CUT.length + B.DRAWER_PARTS.length], ['总件数', totalQty], ['板材张数', B.NEST.reduce((s, g) => s + g.sheets.length, 0)], ['板材费', '¥' + fmt(stats.materialTotal)], ['板材加工费', '¥' + fmt(stats.processTotal)]].forEach(([k, v]) => {
     const d = el('div', 'stat'); d.innerHTML = `<b>${v}</b><span>${k}</span>`; $('#cutStats').appendChild(d);
   });
 
@@ -77,18 +85,18 @@
     pt.appendChild(tr);
   });
   const ptr = el('tr');
-  ptr.innerHTML = `<td colspan="5"><b>代加工小计</b></td><td class="mono"><b>¥${fmt(stats.processTotal)}</b></td>`;
+  ptr.innerHTML = `<td colspan="5"><b>板材加工费小计</b></td><td class="mono"><b>¥${fmt(stats.processTotal)}</b></td>`;
   pt.appendChild(ptr);
 
-  const labor = 6800;
+  const labor = stats.installTotal;
   const tr = el('tr');
-  tr.innerHTML = `<td>安装人工（参考）</td><td class="fine">现场组装、调平、收口</td><td class="mono">1</td><td>项</td><td class="mono">—</td><td class="mono">¥${fmt(labor)}</td>`;
+  tr.innerHTML = `<td>安装费</td><td class="fine">按投影面积 ${stats.area}㎡ × ¥${stats.installRate}/㎡</td><td class="mono">${stats.area}</td><td>㎡</td><td class="mono">¥${stats.installRate}</td><td class="mono">¥${fmt(labor)}</td>`;
   ct.appendChild(tr);
-  const grand = stats.materialTotal + stats.hardwareTotal + stats.processTotal + labor;
+  const grand = stats.total;
   $('#totalCard').innerHTML = `<div><span>板材</span><b>¥${fmt(stats.materialTotal)}</b></div>
     <div><span>五金</span><b>¥${fmt(stats.hardwareTotal)}</b></div>
-    <div><span>代加工</span><b>¥${fmt(stats.processTotal)}</b></div>
-    <div><span>安装人工（参考）</span><b>¥${fmt(labor)}</b></div>
+    <div><span>板材加工（下料 + 封边）</span><b>¥${fmt(stats.processTotal)}</b></div>
+    <div><span>安装费（¥${stats.installRate}/㎡）</span><b>¥${fmt(labor)}</b></div>
     <div class="grand"><span>估算合计</span><b>¥${fmt(grand)}</b></div>
     <p class="fine">价格为华东地区中端定制参考价，不含运输、电器与灯带；实际以供应商报价为准。</p>`;
 
@@ -124,7 +132,8 @@
   /* 假设 */
   const assume = [
     ['深度口径', '全部深度均为“含柜门”成品总深：常规柜 355（柜体 337 + 门 18），B 区餐边底柜 500（柜体 482 + 门 18）；台面 355 与门板前脸齐平。', '高'],
-    ['板材', '柜体 18mm 双饰面颗粒板，柜门 18mm PET 门板，背板 9mm 插槽背板，抽屉盒 15mm 多层板 + 5mm 底板。B/D 中空长跨背板用 18mm 结构背板。', '高'],
+    ['板材', '柜体 18mm E0 双饰面颗粒板，柜门 18mm PET 门板（颗粒板基材），背板 9mm E0 中纤板插槽背板，抽屉盒 15mm 多层板 + 5mm 中纤底板。B/D 中空长跨背板用 18mm 结构背板。', '高'],
+    ['计价口径', '板材按 2440/3050×1220 张计价；加工费只计下料、封边两项，均按张计、不分板规，开槽与打孔含在综合价内；安装费 60 元/㎡ × 投影面积 21.06㎡。', '高'],
     ['长跨结构', 'B 区 2400、D 区 2880 中空背板 18mm 仅作抗剪与柜体校正，不承担上柜重量；B 区另设 18×50 承托条，上柜荷载经承托条传墙。', '高'],
     ['台面', '仅 D 区设 355 深 25mm 胡桃台面；B 区中空不设台面/层板。', '中'],
     ['中空高度', 'B 区中空 1000–1580，净高 580，不设台面；如需操作台面，建议按 850–900 另设并调整底柜比例。', '中'],
