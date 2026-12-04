@@ -766,6 +766,14 @@ svg.cad .appliance { stroke: #7d827e; stroke-width: 3; }
 svg.cad .ap-grille { stroke: #8f9490; stroke-width: 3; opacity: .8; }
 
 /* ---------- 表格 ---------- */
+.tbl-title {
+  margin: 30px 0 10px;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--walnut);
+}
+#cutTable th:first-child, #cutTable td:first-child { white-space: nowrap; }
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--line-2);

@@ -5,18 +5,19 @@
 
   /* ---------- 图纸切换 ---------- */
   const DRAW = [
-    { k: 'front', t: '正立面图', note: '图 1　整体正立面：五段模块划分、门板分缝、开放区、台面与双侧高度链。', svg: () => WWDRAW.front() },
-    { k: 'A', t: 'A 左通高柜', note: '图 2　A 段 500×2700×350：下部层板距地 1200，上部 1500 分 3 格，每格 500。', svg: () => WWDRAW.modView('A') },
-    { k: 'B', t: 'B 餐边柜', note: '图 3　B 段 2400×2700：上柜 820 / 上翻 300 / 中空 580 / 底柜 1000；底柜深 500，上翻柜深 280（顶柜 350 内退 70），中空不设台面；门板顶部铰链、向上翻开。', svg: () => WWDRAW.modView('B') },
-    { k: 'C', t: 'C 通高高柜', note: '图 4　C 段 900×2700：两柜各 450，内部 6 格均分，层板 5 块。', svg: () => WWDRAW.modView('C') },
-    { k: 'D', t: 'D 电视柜区', note: '图 5　D 段 2880×2700：顶柜 820 / 上翻 200 / 电视位 1150 / 中空 280 / 抽屉 250。', svg: () => WWDRAW.modView('D') },
-    { k: 'E', t: 'E 最右柜', note: '图 6　E 段 1120×2700：顶柜 820 双门；底柜 1880 左侧单门，右下取消柜门，预留小米自然风 Pro 立式空调设备位。', svg: () => WWDRAW.modView('E') },
-    { k: 's1', t: '剖面 1-1', note: '图 7　通过 B 段的侧剖面：350 顶柜、280 上翻柜（内退 70）、500 深底柜；中空不设台面/层板，上翻门顶部铰链向上开启。', svg: () => WWDRAW.section('B') },
-    { k: 's2', t: '剖面 2-2', note: '图 8　通过 D 段的侧剖面：电视位净深 350，抽屉段 250 高，台面 25mm。', svg: () => WWDRAW.section('D') },
-    { k: 'top', t: '俯视图', note: '图 9　平面关系：B 区底柜 500 深，最突出；其余柜体 350 深。', svg: () => WWDRAW.top() },
-    { k: 'pd', t: '门板大样', note: '图 10　通高门：6 只 Ø35 杯铰，杯位距边 22，铰链中心自下 100 起均布。', svg: () => WWDRAW.doorDetail() },
-    { k: 'ps', t: '侧板大样', note: '图 11　侧板系统孔：Ø5 双列，距前后边 37，孔距 32。', svg: () => WWDRAW.sideDetail() },
-    { k: 'pdr', t: '抽屉大样', note: '图 12　抽屉盒：15mm 盒体、5mm 底板入槽 8mm；滑轨 B 450 / D 300。', svg: () => WWDRAW.drawerDetail() }
+    { k: 'overall', t: '整体标注图', note: '图 1　整体标注图：五段模块、总宽总高、门板分缝与深度口径；含图框与标题栏，可直接存图打印。', svg: () => WWDRAW.overall() },
+    { k: 'front', t: '正立面图', note: '图 2　整体正立面：五段模块划分、门板分缝、开放区、台面与双侧高度链。', svg: () => WWDRAW.front() },
+    { k: 'A', t: 'A 左通高柜', note: '图 3　A 段 500×2700×355（含门）：下部层板距地 1200，上部 1500 分 3 格，每格 500。', svg: () => WWDRAW.modView('A') },
+    { k: 'B', t: 'B 餐边柜', note: '图 4　B 段 2400×2700：上柜 820 / 上翻 300 / 中空 580 / 底柜 1000；上柜 355（含门），上翻柜 280，底柜 500（含门），右下 3 只大抽屉；上翻门顶部铰链、向上翻开。', svg: () => WWDRAW.modView('B') },
+    { k: 'C', t: 'C 通高高柜', note: '图 5　C 段 900×2700×355（含门）：两柜各 450，内部 6 格均分，层板 5 块。', svg: () => WWDRAW.modView('C') },
+    { k: 'D', t: 'D 电视柜区', note: '图 6　D 段 2880×2700×355（含门）：顶柜 820 / 上翻 200 / 电视位 1150 / 中空 280 / 抽屉 250；下部 6 只抽屉。', svg: () => WWDRAW.modView('D') },
+    { k: 'E', t: 'E 最右柜', note: '图 7　E 段 1120×2700×355（含门）：顶柜 820 双门；底柜 1880 左侧单门，右下预留立式空调设备位。', svg: () => WWDRAW.modView('E') },
+    { k: 's1', t: '剖面 1-1', note: '图 8　B 段侧剖面：355 顶柜（柜体 337 + 门 18）、280 上翻柜、500 深底柜（柜体 482 + 门 18）；中空不设台面/层板。', svg: () => WWDRAW.section('B') },
+    { k: 's2', t: '剖面 2-2', note: '图 9　D 段侧剖面：柜体 337 + 门 18 = 总深 355（含门），电视位净深 355，抽屉段 250 高，台面 25mm。', svg: () => WWDRAW.section('D') },
+    { k: 'top', t: '俯视图', note: '图 10　平面关系：B 区底柜 500（含门）最突出；其余柜体 355（含门）。', svg: () => WWDRAW.top() },
+    { k: 'pd', t: '门板大样', note: '图 11　通高门：498×2698，6 只 Ø35 杯铰，杯位距边 22，铰链中心自下 100 起均布。', svg: () => WWDRAW.doorDetail() },
+    { k: 'ps', t: '侧板大样', note: '图 12　侧板 337 深：Ø5 双列系统孔，距前后边 37，孔距 32；后沿开 10×8mm 背板插槽。', svg: () => WWDRAW.sideDetail() },
+    { k: 'pdr', t: '抽屉大样', note: '图 13　抽屉盒：B 区 3 只 750×430×300（面板 800×333），D 区 6 只 434×280×160（面板 480×250）；15mm 盒体、5mm 底板入槽 8mm。', svg: () => WWDRAW.drawerDetail() }
   ];
 
   const tabs = $('#drawTabs'), stage = $('#cadstage'), wrap = $('#cadwrap');
@@ -114,6 +115,46 @@
   fullBtn.onclick = toggleFull;
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && card.classList.contains('full')) toggleFull(); });
 
+  /* 存图：当前 SVG 图纸 → 白底 PNG，长边 4200px */
+  async function savePng() {
+    const svg = stage.querySelector('svg');
+    if (!svg) return;
+    const clone = svg.cloneNode(true);
+    const srcEls = [svg, ...svg.querySelectorAll('*')];
+    const dstEls = [clone, ...clone.querySelectorAll('*')];
+    const props = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin',
+      'font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'paint-order', 'opacity'];
+    srcEls.forEach((el, i) => {
+      const cs = getComputedStyle(el), st = dstEls[i].style;
+      props.forEach(p => st.setProperty(p, cs.getPropertyValue(p)));
+    });
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const vb = svg.viewBox.baseVal;
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' }));
+    try {
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+      const scale = Math.min(4, 4200 / Math.max(vb.width, vb.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(vb.width * scale);
+      cv.height = Math.round(vb.height * scale);
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      const a = document.createElement('a');
+      a.download = '一体柜-' + current.t + '.png';
+      a.href = cv.toDataURL('image/png');
+      a.click();
+    } catch (e) {
+      alert('存图失败：' + e.message);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  const saveBtn = document.querySelector('[data-save]');
+  if (saveBtn) saveBtn.onclick = savePng;
+
   show(DRAW[0], tabs.children[0]);
 
   /* ---------- 3D 控制 ---------- */
@@ -127,7 +168,7 @@
       <dl>
         <div><dt>外廓尺寸</dt><dd class="mono">${nf(p.w)} × ${nf(p.h)} × ${nf(p.d)} mm</dd></div>
         <div><dt>所属模块</dt><dd>${p.mod} · ${mod ? mod.name : ''}</dd></div>
-        <div><dt>材质</dt><dd>${p.kind === 'appliance' ? '设备占位（不计拆单）' : p.kind === 'tv' ? '电视占位（不计拆单）' : p.mat === '9' ? '9mm 背板' : p.mat === '25' ? '25mm 胡桃台面' : p.col === WW.COLOR.walnut ? (window.VIEWER3D && window.VIEWER3D.getTheme() === 'oak' ? '18mm 原木色饰面板' : '18mm 胡桃色饰面板') : '18mm 米白色饰面板'}</dd></div>
+        <div><dt>材质</dt><dd>${p.kind === 'appliance' ? '设备占位（不计拆单）' : p.kind === 'tv' ? '电视占位（不计拆单）' : p.mat === '9' ? '9mm 插槽背板' : p.mat === '25' ? '25mm 胡桃台面' : ['door', 'drawer', 'flap'].includes(p.kind) ? '18mm PET 门板' : p.col === WW.COLOR.walnut ? (window.VIEWER3D && window.VIEWER3D.getTheme() === 'oak' ? '18mm 原木色双饰面板' : '18mm 胡桃色双饰面板') : '18mm 米白色双饰面板'}</dd></div>
         <div><dt>封边</dt><dd>${p.edge || '无'}</dd></div>
         ${p.note ? `<div><dt>备注</dt><dd>${p.note}</dd></div>` : ''}
       </dl>`;
