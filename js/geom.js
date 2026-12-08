@@ -177,7 +177,7 @@
     const sideBay = 465 - T;
     for (let i = 0; i < 2; i++) shelf('D-20', `电视区右侧开放格-层板${i + 1}`, 'D', x0 + W - 465, tvY + T + (i + 1) * ((tvH - 2 * T - 2 * T) / 3 + T), BACK, sideBay, cd - BACK - 4, COLOR.walnutLight, '右侧开放格，胡桃色');
     for (let i = 0; i < 2; i++) shelf('D-31', `电视区左侧关柜-层板${i + 1}`, 'D', x0 + T, tvY + T + (i + 1) * ((tvH - 2 * T - 2 * T) / 3 + T), BACK, sideBay, cd - BACK - 4, COLOR.walnutLight, '左侧关柜加层板，与右侧对称');
-    front('D-D10', '电视区-左侧柜门', 'D', x0, tvY, cd, 465, tvH, COLOR.grey, '左侧关闭柜门，与白门同色');
+    front('D-D10', '电视区-左侧柜门', 'D', x0, tvY, cd, 465, tvH, COLOR.walnut, '左侧关闭柜门，与柜体同色（胡桃色）');
     // 顶柜 820 高每格加一块层板，均分上下两层
     for (let i = 0; i < 3; i++) {
       const bx = x0 + T + i * (tb + T);
@@ -222,7 +222,8 @@
     part('E-AC', '小米自然风 Pro 立式空调', 'E', x0 + W / 2 + T / 2 + (533 - 340) / 2, 0, 147, 340, 1863, 405, 'appliance', COLOR.appliance, '无', '340×405×1863，前凸约 202mm；设备位净宽 533，顶部留 17mm', 'appliance', [0, 0, 1.2]);
   })();
 
-  /* 颜色口径：柜体 / 背板 / 层板 / 电视背板统一深胡桃；门板与抽屉面保留米白 */
+  /* 颜色口径：柜体 / 背板 / 层板 / 电视背板统一深胡桃；门板与抽屉面米白，
+     例外：D 区电视左侧关柜门为柜体同色（胡桃） */
   const UNIFY = {};
   UNIFY[COLOR.interior] = COLOR.walnut;
   UNIFY[COLOR.backGrey] = COLOR.walnut;
