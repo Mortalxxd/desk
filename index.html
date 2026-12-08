@@ -132,7 +132,7 @@
             <li><span>1000–1580</span> 鱼缸展示（净高 580）</li>
             <li><span>1580–2700</span> 双门储物</li>
           </ul>
-          <p class="preview-note">整墙 7800 连续柜体，仅 C 区替换为鱼缸柜，A / B / D / E 区保持现方案；深胡桃与原木色可即时切换。柜体 900×2700×350，鱼缸 900×540×300 完整跨在 C 区两组下柜上、中间不设分隔，玻璃 8mm；满水约 150kg，底柜顶板需加 18mm 承重衬板并在跨中加撑。仅方案预览，未计入拆单与预算。</p>
+          <p class="preview-note">整墙 7800 连续柜体，仅 C 区替换为鱼缸柜，A / B / D / E 区保持现方案；深胡桃与原木色可即时切换。柜体 900×2700×355（含门），鱼缸 900×540×300 完整跨在 C 区两组下柜上、中间不设分隔，玻璃 8mm；满水约 150kg，底柜顶板需加 18mm 承重衬板并在跨中加撑。仅方案预览，未计入拆单与预算。</p>
         </div>
       </article>
     </div>
@@ -157,6 +157,7 @@
           <button data-zoom="1">＋</button>
           <button data-zoom="0">1:1</button>
           <button data-full>⤢</button>
+          <button data-save title="保存为 PNG 图片">存图</button>
         </div>
       </div>
       <div class="cadwrap" id="cadwrap"><div class="cadstage" id="cadstage"></div></div>
@@ -171,18 +172,38 @@
       <div>
         <p class="kicker">04 / CUT LIST</p>
         <h2>拆单表</h2>
-        <p class="sub">按 18mm 柜体板、9mm 背板、25mm 台面与抽屉盒分类。所有尺寸均为成品尺寸，未含封边余量。</p>
+        <p class="sub">按柜体板、柜门板、9mm 中纤板插槽背板、25mm 台面、抽屉盒分类。尺寸均为成品尺寸；柜体深度 355、B 区底柜 500，均为含柜门总深。先按背板 / 柜体 / 柜门汇总张数与费用，再按 A–E 模块列出封边米数，最后是部件明细（含 B 区 3 只、D 区 6 只抽屉盒体）。</p>
       </div>
       <button class="btn ghost small" id="csvBtn">导出 CSV</button>
     </header>
     <div class="stat-row" id="cutStats"></div>
+    <div class="stat-row" id="matStats"></div>
+    <h3 class="tbl-title">板材分类汇总（背板 / 柜体 / 柜门）</h3>
+    <div class="table-wrap">
+      <table class="tbl" id="matSummaryTable">
+        <thead><tr><th>类别</th><th>件数</th><th>材质 · 厚度</th><th>3050×1220</th><th>2440×1220</th><th>合计张数</th><th>费用</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="fine">按实际排版结果统计：同材质会混用 3050×1220 大板与 2440×1220 标准板；板规单元格内为“张数 × 单价（颜色）”。费用已含在预算的板材费内。</p>
+
+    <h3 class="tbl-title">各模块封边用量与费用</h3>
+    <div class="table-wrap">
+      <table class="tbl" id="edgeTable">
+        <thead><tr><th>模块</th><th>柜体封边</th><th>门板封边</th><th>抽屉封边</th><th>合计</th><th>分摊封边费</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="fine">封边综合单价 <span id="edgeRate"></span>，按各模块封边米数分摊；已含 0.5mm 柜体 PVC、1mm 门板 PVC 与人工，且已计入“板材加工费”，不重复计取。</p>
+
+    <h3 class="tbl-title">部件拆单明细</h3>
     <div class="table-wrap">
       <table class="tbl" id="cutTable">
         <thead><tr><th>编号</th><th>名称</th><th>数量</th><th>长 × 宽 × 厚</th><th>材质/颜色</th><th>封边</th><th>备注</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="fine">抽屉盒另计：B 区 4 只、D 区 6 只，15mm 多层板盒体 + 5mm 底板，见下方开料统计。门板、台面、开放背板为胡桃色；其余柜体为米白色。</p>
+    <p class="fine">抽屉盒明细：B 区右下 3 只大抽屉，盒体 750×430×300，配 450mm 滑轨；D 区下部 6 只抽屉，盒体 434×280×160，配 300mm 滑轨。盒体为 15mm 桦木多层板（侧板 ×2、前后板 ×2），底板为 5mm 中纤板，四周入槽 8mm。门板为 18mm PET 门板（颗粒板基材），柜体为 18mm E0 双饰面颗粒板，背板为 9mm 中纤板插槽背板。</p>
   </div>
 </section>
 
@@ -192,10 +213,26 @@
       <div>
         <p class="kicker">05 / CUTTING PLAN</p>
         <h2>开料排版</h2>
-        <p class="sub">标准大板 3050×1220（10 尺板），锯缝 4mm，允许旋转排版。以下为示意排版，生产前请以开料软件按纹理方向复核。</p>
+        <p class="sub">按材质组分别比较 2440×1220 标准板与 3050×1220 大板：能整组用小板就先用小板；3050 板裁长件后若余料能吸收同材质小件，则继续填进余料，避免为几块小件另开一张板。最终取总价最低的排法。</p>
       </div>
     </header>
     <div id="nestingList"></div>
+    <h3 class="tbl-title">板材优化建议（第 1 项已计入，其余为可选项）</h3>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead><tr><th>优化项</th><th>做法</th><th>影响</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr><td>跨板规余料复用</td><td class="fine">同材质小件先塞进 3050 板裁长件后的余料，塞不下再开 2440 小板；整组比较多用 3050 与大板余料补件两种排法</td><td class="fine">37 → 31 张；板材 ¥6,158 → ¥5,346；加工费 ¥2,590 → ¥2,170</td><td><b>已采用</b></td></tr>
+          <tr><td>柜体加深到 400</td><td class="fine">柜体深度 337 → 400（总深 418），侧板与层板仍是每张 3 排</td><td class="fine">张数不变，等于免费增加 63mm 进深</td><td>可选，需现场允许</td></tr>
+          <tr><td>柜体减深到 300</td><td class="fine">柜体深度 337 → 300（总深 318），侧板每张可排 4 排</td><td class="fine">少 1 张 3050 柜体板，约省 ¥265（含加工）</td><td>不建议，低于 355 要求</td></tr>
+          <tr><td>抽屉底板用背板余料</td><td class="fine">5mm 底板改为 9mm，利用 9mm 背板余料；底板槽由 8mm 改 10mm</td><td class="fine">省 5mm 板 1 张约 ¥135；盒内净高减 4mm</td><td>待工厂确认</td></tr>
+          <tr><td>台面余料利用</td><td class="fine">D 区台面 2880×355 占一张 3050 板，余料约 2880×865</td><td class="fine">可做 B 区 25mm 层板或置物台，材料零成本</td><td>可选</td></tr>
+          <tr><td>高门拆两段</td><td class="fine">2698 高门改为两段 1349，改用 2440 板</td><td class="fine">门板需 7 张 2440（¥1,295），比 5 张 3050（¥1,140）更贵</td><td>不采用</td></tr>
+          <tr><td>超宽门/抽屉面拆分</td><td class="fine">958 上翻盖、798 抽屉面各拆两扇</td><td class="fine">件数与铰链增加，2440 张数反增</td><td>不采用</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">以上第 1 项已写入当前拆单与报价；其余为设计取舍建议，未改动现有 7800×2700 方案。若需执行「加深 400」或「抽屉底板 9mm」，再同步修改几何与拆单。</p>
   </div>
 </section>
 
@@ -205,9 +242,18 @@
       <div>
         <p class="kicker">06 / HARDWARE &amp; TOOLS</p>
         <h2>五金与工具</h2>
-        <p class="sub">五金数量按门板高度、抽屉数量与层板数推算；开工前按此表一次性备齐。</p>
+        <p class="sub">先按 A–E 模块列明五金分配，再汇总为采购清单；数量按门板高度、抽屉数量与层板数推算，开工前按总表一次性备齐。</p>
       </div>
     </header>
+    <h3 class="tbl-title">各模块五金明细（A–E）</h3>
+    <div class="table-wrap">
+      <table class="tbl" id="hwModuleTable">
+        <thead><tr><th>模块</th><th>门板 / 铰链</th><th>上翻门 / 支撑</th><th>抽屉 / 滑轨</th><th>可调层板 / 托</th><th>按弹器</th><th>连接件 / 螺丝</th><th>地脚 / 防倾倒</th><th>小计</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="fine">单位：门板、上翻门为“樘”；铰链、支撑、层板托、螺丝、地脚为“只”；抽屉为“只”，滑轨为“副”；按弹器、连接件为“套”；防倾倒为“组”。连接件与螺丝按各模块柜体板件数占比分摊，各模块合计与下方采购总表一致。</p>
+    <h3 class="tbl-title">五金采购总表</h3>
     <div class="table-wrap">
       <table class="tbl" id="hwTable">
         <thead><tr><th>五金 / 配件</th><th>规格说明</th><th>数量</th><th>单位</th><th>估算单价</th><th>小计</th></tr></thead>
@@ -228,8 +274,8 @@
       <div class="note-card">
         <h3>无专业设备时的替代</h3>
         <ul>
-          <li>让板材商按拆单表开料并封边，现场只做组装与钻孔</li>
-          <li>背板改为表面平贴 + 自攻固定，免开槽</li>
+          <li>让板材商按拆单表开料、封边并开好 9mm 背板插槽，现场只做组装与钻孔</li>
+          <li>背板必须用 9mm 插槽板；现场无开槽设备时由工厂预开槽，不建议改为表面平贴</li>
           <li>杯铰孔用 35mm 开孔器 + 手电钻，配合定位模板</li>
           <li>超长门板（2698）建议工厂加工，现场难以保证直线度</li>
         </ul>
@@ -270,12 +316,28 @@
       <div>
         <p class="kicker">09 / BUDGET</p>
         <h2>材料与预算估算</h2>
-        <p class="sub">按开料张数计，含损耗；价格为指导价，不含运输、安装人工与电器。</p>
+        <p class="sub">先按部位说明板材（颗粒板 / 多层板 / 中纤板），再按板材张数计价；排版已按同材质余料复用优化，加工费只计下料与封边两项，安装费按投影面积 60 元/㎡。价格为华东地区中端定制参考价。</p>
       </div>
     </header>
+    <h3 class="tbl-title">板材说明（行业标准 vs 本方案）</h3>
+    <div class="table-wrap">
+      <table class="tbl" id="matGuide">
+        <thead><tr><th>部位</th><th>行业常用</th><th>本方案采用</th><th>说明</th><th>参考单价</th><th>升级选项</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="fine">颗粒板（刨花板）是定制柜体主流，平整、握钉力稳定、价格低；多层板（胶合板）防潮与抗弯更好但单价高约 20%–30%；中纤板（密度板）表面平整、易开槽，常用于 9mm 插槽背板与门板基材。按行业标准：柜体用 18mm 颗粒板、柜门用 18mm PET 门板、背板用 9mm 中纤板插槽板即可满足家用；预算充足或潮湿环境可整体升级多层板。</p>
+    <h3 class="tbl-title">板材费用</h3>
     <div class="table-wrap">
       <table class="tbl" id="costTable">
-        <thead><tr><th>项目</th><th>数量</th><th>单位</th><th>单价</th><th>小计</th></tr></thead>
+        <thead><tr><th>材质 / 用途</th><th>板规</th><th>数量</th><th>单位</th><th>单价</th><th>小计</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 class="tbl-title">板材加工费（下料 + 封边）</h3>
+    <div class="table-wrap">
+      <table class="tbl" id="processTable">
+        <thead><tr><th>工序</th><th>计价说明</th><th>数量</th><th>单位</th><th>单价</th><th>小计</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>

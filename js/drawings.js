@@ -87,6 +87,28 @@
       </defs>${content}</svg>`;
   }
 
+  /* 整体标注图：正立面 + 图框 + 标题栏，适合直接存图打印 */
+  function overall() {
+    let s = frontBody(null);
+    const bw = 2500, bh = 700, bx = W - bw, by = H + 330;
+    s += rect(bx, by, bw, bh, '#fffdf8', 'class="outline"');
+    s += line(bx, by + 130, bx + bw, by + 130, 'ln-dim');
+    s += line(bx, by + 410, bx + bw, by + 410, 'ln-dim');
+    s += line(bx + 1500, by + 130, bx + 1500, by + bh, 'ln-dim');
+    s += line(bx, by + 560, bx + bw, by + 560, 'ln-dim');
+    s += txt(bx + 40, by + 95, '一体柜（餐边柜 + 电视柜）', 'title-t', 'start', 72);
+    s += txt(bx + 40, by + 235, '单位：mm　比例：1:20', 'note-t', 'start', 50);
+    s += txt(bx + 40, by + 315, '柜体 18mm 双饰面板 / 柜门 18mm PET', 'note-t', 'start', 50);
+    s += txt(bx + 40, by + 385, '背板 9mm 插槽板（入槽 8）', 'note-t', 'start', 50);
+    s += txt(bx + 40, by + 480, '总宽 7800 × 总高 2700', 'note-t', 'start', 54);
+    s += txt(bx + 40, by + 545, '深 355（含门） / B 底柜 500（含门）', 'note-t', 'start', 46);
+    s += txt(bx + 1540, by + 235, '图号', 'note-t', 'start', 44);
+    s += txt(bx + 1540, by + 315, 'JC-00', 'mod-key', 'start', 62);
+    s += txt(bx + 1540, by + 480, '日期', 'note-t', 'start', 44);
+    s += txt(bx + 1540, by + 545, '2026-12', 'note-t', 'start', 46);
+    return svgWrap(W + 1500, H + 1900, -750, -750, s, 'overall');
+  }
+
   const front = () => svgWrap(W + 1100, H + 800, -650, -650, frontBody(null), 'front');
 
   function modView(k) {
@@ -124,18 +146,18 @@
 
   /* 侧剖面：x = 进深，y = 高度（屏幕坐标） */
   function section(which) {
-    const deep = which === 'B' ? 500 : 350, h = 2700;
+    const deep = which === 'B' ? 500 : 355, h = 2700;
     const R = (x, y, w, hh, f, ex = '') => rect(x, h - y - hh, w, hh, f, ex);
     let s = R(0, 0, deep + 60, h, '#f7f3e9');
     s += R(-90, 0, 90, h, '#d8d3c7');
     for (let y = 0; y < h; y += 80) s += `<line x1="-90" y1="${h - y}" x2="0" y2="${h - y}" class="hatch"/>`;
     if (which === 'B') {
-      /* 350 深顶柜（1880–2700） */
-      s += R(0, 1880, 350, 820, '#ece5d6');
-      s += R(0, 1880, 350, 820, 'none', 'class="outline"');
-      s += R(332, 1880, 18, 820, '#ddd5c5');
+      /* 355 深顶柜（含门，1880–2700） */
+      s += R(0, 1880, 337, 820, '#ece5d6');
+      s += R(0, 1880, 337, 820, 'none', 'class="outline"');
+      s += R(337, 1880, 18, 820, '#ddd5c5');
       s += R(0, 1880, 9, 820, '#d7d2c7');
-      /* 280 深上翻柜（1580–1880）：350 顶柜前脸内退 70 */
+      /* 280 深上翻柜（1580–1880）：较 355 顶柜前脸内退 57 */
       s += R(0, 1580, 280, 300, '#efe8d9');
       s += R(0, 1580, 280, 300, 'none', 'class="outline"');
       s += R(0, 1580, 9, 300, '#d7d2c7');
@@ -158,30 +180,30 @@
       s += R(0, 1000, 500, 18, '#ddd5c5');
       s += R(0, 0, 500, 18, '#ddd5c5');
       s += dimH(0, 280, -160, '280');
-      s += dimH(280, 350, -160, '70');
-      s += dimH(350, 500, -160, '150');
+      s += dimH(280, 355, -160, '75');
+      s += dimH(355, 500, -160, '145');
       s += dimV(640, h - 1000, h, '1000') + dimV(640, h - 1580, h - 1000, '580') +
         dimV(640, h - 1880, h - 1580, '300') + dimV(640, h - 2700, h - 1880, '820');
       s += txt(0, -390, '剖面 1-1　餐边柜 B', 'title-t', 'start', 76);
       s += txt(760, -300, '上翻柜体深 280', 'note-t', 'start', 58);
-      s += txt(760, -225, '顶柜 350 前脸内退 70', 'note-t', 'start', 58);
-      s += txt(760, -150, '门板顶部铰链，向上翻开', 'note-t', 'start', 58);
+      s += txt(760, -225, '顶柜总深 355（含门），前脸内退 57', 'note-t', 'start', 58);
+      s += txt(760, -150, '底柜总深 500（含门），柜体 482 + 门 18', 'note-t', 'start', 58);
     } else {
-      s += R(0, 530, 350, 1150, 'none', 'class="outline"');
-      s += R(332, 530, 18, 1150, '#ddd5c5');
+      s += R(0, 530, 355, 1150, 'none', 'class="outline"');
+      s += R(337, 530, 18, 1150, '#ddd5c5');
       s += R(62, 576, 45, 1058, '#23262b');
-      s += R(0, 250, 350, 280, 'none', 'class="outline"');
+      s += R(0, 250, 355, 280, 'none', 'class="outline"');
       s += R(0, 250, 18, 280, '#4b3021');
-      s += R(0, 0, 350, 250, 'none', 'class="outline"');
-      s += R(332, 0, 18, 250, '#ddd5c5');
-      s += R(0, 505, 350, 25, '#5f3f2b');
-      s += R(0, 1680, 350, 200, '#ece5d6');
-      s += R(0, 1680, 350, 200, 'none', 'class="outline"');
-      s += R(332, 1680, 18, 200, '#6a472c');
-      s += `<g transform="rotate(-70 350 ${h - 1880})">${rect(332, h - 1880, 18, 200, 'none', 'class="flap-open"')}</g>`;
-      s += `<path d="M 350 ${h - 1880} A 200 200 0 0 0 538 ${h - 1812}" fill="none" class="cl" marker-end="url(#arw)"/>`;
-      s += `<circle cx="350" cy="${h - 1880}" r="9" fill="#fffdf7" stroke="#8a5a33" stroke-width="4"/>`;
-      s += dimH(0, 350, -160, '350');
+      s += R(0, 0, 355, 250, 'none', 'class="outline"');
+      s += R(337, 0, 18, 250, '#ddd5c5');
+      s += R(0, 505, 355, 25, '#5f3f2b');
+      s += R(0, 1680, 337, 200, '#ece5d6');
+      s += R(0, 1680, 337, 200, 'none', 'class="outline"');
+      s += R(337, 1680, 18, 200, '#6a472c');
+      s += `<g transform="rotate(-70 355 ${h - 1880})">${rect(337, h - 1880, 18, 200, 'none', 'class="flap-open"')}</g>`;
+      s += `<path d="M 355 ${h - 1880} A 200 200 0 0 0 543 ${h - 1812}" fill="none" class="cl" marker-end="url(#arw)"/>`;
+      s += `<circle cx="355" cy="${h - 1880}" r="9" fill="#fffdf7" stroke="#8a5a33" stroke-width="4"/>`;
+      s += dimH(0, 355, -160, '355（含门）');
       s += dimV(640, h - 250, h, '250') + dimV(640, h - 530, h - 250, '280') +
         dimV(640, h - 1680, h - 530, '1150') + dimV(640, h - 1880, h - 1680, '200') + dimV(640, h - 2700, h - 1880, '820');
       s += txt(0, -390, '剖面 2-2　电视柜 D', 'title-t', 'start', 76);
@@ -193,61 +215,64 @@
 
   /* 俯视图（x = 宽，y = 进深，屏幕向下即向外） */
   function top() {
-    const d = 500;
     let s = '';
     WW.MODULES.forEach(m => { s += rect(m.x, 0, m.w, m.d, '#f4efe4', 'class="outline"'); });
     s += rect(500, 0, 2400, 500, '#efe9dd', 'class="outline"');
-    s += rect(500, 0, 2400, 350, '#e4dccd');
-    s += rect(0, 0, 7800, 350, 'none');
-    s += rect(3800, 0, 2880, 350, '#e4dccd');
+    s += rect(500, 0, 2400, 355, '#e4dccd');
+    s += rect(3800, 0, 2880, 355, '#e4dccd');
     s += dimH(0, 500, 700, '500') + dimH(500, 2900, 700, '2400') + dimH(2900, 3800, 700, '900') + dimH(3800, 6680, 700, '2880') + dimH(6680, 7800, 700, '1120');
     s += dimH(0, 7800, 810, '7800');
-    s += dimV(-160, 0, 350, '350') + dimV(-160, 0, 500, '500') + dimV(7980, 0, 350, '350');
-    s += txt(0, 980, '俯视图　上侧为墙面，下侧为外沿；仅餐边柜底柜深 500，其余 350', 'note-t', 'start', 56);
-    s += txt(1700, 220, '底柜深 500', 'mod-lbl', 'middle', 62);
+    s += dimV(-160, 0, 355, '355') + dimV(-160, 0, 500, '500') + dimV(7980, 0, 355, '355');
+    s += txt(0, 980, '俯视图　上侧为墙面，下侧为外沿；深度均为含柜门总深：B 底柜 500，其余 355', 'note-t', 'start', 56);
+    s += txt(1700, 220, '底柜深 500（含门）', 'mod-lbl', 'middle', 62);
     return svgWrap(8500, 1120, -240, -120, s, 'top');
   }
 
   /* 部件加工大样 */
   function doorDetail() {
-    const w = 496, h = 2696;
+    const w = 498, h = 2698;
     let s = rect(0, 0, w, h, '#ddd5c5', 'rx="2" class="outline"');
     [100, 600, 1100, 1600, 2100, 2596].forEach(y => {
       s += `<circle cx="22" cy="${h - y}" r="17.5" fill="none" class="hole"/>`;
       s += `<line x1="0" y1="${h - y}" x2="44" y2="${h - y}" class="cl"/>`;
       s += txt(60, h - y + 18, 'Ø35', 'note-t', 'start', 46);
     });
-    s += dimV(-90, 0, h, '2698') + dimH(0, w, h + 90, '496');
+    s += dimV(-90, 0, h, '2698') + dimH(0, w, h + 90, '498');
     s += dimH(0, 22, h + 160, '22');
     s += txt(-140, -80, '门板大样：6 只 Ø35 杯铰，杯位距边 22mm，铰链中心自下 100 起均布', 'note-t', 'start', 54);
     return svgWrap(w + 420, h + 420, -220, -180, s, 'part-door');
   }
   function sideDetail() {
-    const w = 332, h = 2700;
+    const w = 337, h = 2700;
     let s = rect(0, 0, w, h, '#e4e0d6', 'class="outline"');
+    // 后沿背板插槽：槽深 8、槽宽 10
+    s += rect(0, 0, 8, h, '#cbbf9f');
+    s += line(8, 0, 8, h, 'ln-dim');
     for (let y = 100; y <= 2600; y += 32) {
       s += `<circle cx="37" cy="${h - y}" r="5" fill="#6a472c"/>`;
       s += `<circle cx="${w - 37}" cy="${h - y}" r="5" fill="#6a472c"/>`;
     }
-    s += dimV(-80, 0, h, '2700') + dimH(0, w, h + 80, '332');
+    s += dimV(-80, 0, h, '2700') + dimH(0, w, h + 80, '337');
     s += dimH(0, 37, h + 150, '37') + dimH(w - 37, w, h + 150, '37');
-    s += txt(-120, -90, '侧板大样：Ø5 层板孔，双列，距前后边 37mm，孔距 32mm（系统孔）', 'note-t', 'start', 52);
+    s += dimH(0, 8, h + 220, '8');
+    s += txt(-120, -90, '侧板大样：Ø5 层板孔，双列，距前后边 37mm，孔距 32mm（系统孔）；后沿开 10×8mm 背板插槽', 'note-t', 'start', 48);
     return svgWrap(w + 360, h + 380, -200, -190, s, 'part-side');
   }
   function drawerDetail() {
     let s = '';
-    const x0 = 60, y0 = 40, bw = 460, bh = 200, wall = 15;
+    const x0 = 60, y0 = 40, bw = 460, bh = 300, wall = 15;
     s += rect(x0, y0, wall, bh, '#c9b28f', 'class="outline"');
     s += rect(x0 + bw - wall, y0, wall, bh, '#c9b28f', 'class="outline"');
     s += rect(x0, y0 + bh - wall, bw, wall, '#c9b28f', 'class="outline"');
     s += rect(x0 + 12, y0 + bh - 5, bw - 24, 5, '#d8c9aa');
     s += rect(x0 - 18, y0 + 30, 18, 40, '#9aa0a6');
-    s += txt(x0 + bw + 40, y0 + 70, '15mm 多层板抽屉盒', 'note-t', 'start', 46);
-    s += txt(x0 + bw + 40, y0 + 125, '5mm 底板入槽 8mm', 'note-t', 'start', 46);
-    s += txt(x0 + bw + 40, y0 + 180, '滑轨：B 区 450 / D 区 300', 'note-t', 'start', 46);
+    s += txt(x0 + bw + 40, y0 + 60, 'B 区 3 只：750×430×300，面板 800×333', 'note-t', 'start', 42);
+    s += txt(x0 + bw + 40, y0 + 118, 'D 区 6 只：434×280×160，面板 480×250', 'note-t', 'start', 42);
+    s += txt(x0 + bw + 40, y0 + 176, '15mm 多层板盒体 + 5mm 底板入槽 8mm', 'note-t', 'start', 42);
+    s += txt(x0 + bw + 40, y0 + 234, '滑轨：B 区 450mm / D 区 300mm', 'note-t', 'start', 42);
     s += dimH(x0, x0 + bw, y0 - 30, '内宽 750 / 434');
-    s += dimV(x0 - 70, y0, y0 + bh, '180 / 160');
-    return svgWrap(880, 360, -100, -60, s, 'part-drawer');
+    s += dimV(x0 - 70, y0, y0 + bh, '300 / 160');
+    return svgWrap(980, 480, -100, -60, s, 'part-drawer');
   }
-  window.WWDRAW = { front, modView, section, top, doorDetail, sideDetail, drawerDetail, dimH, dimV };
+  window.WWDRAW = { overall, front, modView, section, top, doorDetail, sideDetail, drawerDetail, dimH, dimV };
 })();
